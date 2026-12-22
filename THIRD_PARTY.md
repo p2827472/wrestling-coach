@@ -10,8 +10,3 @@
 | 시범 그림 · 소리 | 이 앱 | 새로 만듦 |
 | 첫 화면과 시범 그림·움직임(media) | 그림: 챗지피티(OpenAI)로 새로 만든 가상의 중학생 선수. 장면 이어 붙이기: 이 앱에서 직접 만듦 | 실제 인물이나 기존 만화 인물이 아님 |
 
-## 사진 (Unsplash License)
-첫 화면과 홈의 실사 사진. 색을 어둡게 하고 상표와 얼굴을 가려 고쳐 썼습니다.
-- Nathan Dumlao: https://unsplash.com/photos/AsCCBr7J-XM
-- preston belbin: https://unsplash.com/photos/9Ac3XnY278I
-- George Pisarevsky: https://unsplash.com/photos/u-OIymmnw1s
