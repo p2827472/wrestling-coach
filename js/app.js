@@ -590,7 +590,7 @@ $("show").onclick = () => { nextSlide(); };
 
 // ── 첫 화면: 어두운 체육관에서 혼자 → 번쩍 → 소년체전 금메달. 그림 한 장 위에서 바로 시작 ──
 (() => {
-  const sp = $("splash"); let skip = false; try { skip = sessionStorage.getItem("wr_splash") === "1"; } catch {} if (skip) { sp.remove(); return; }
+  const sp = $("splash"); if (new URLSearchParams(location.search).has("nosplash")) { sp.remove(); return; }
   document.body.classList.add("splash-on"); const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, cv = $("cnFx"), g = cv.getContext("2d"), t0 = performance.now(), TURN = calm ? 0 : 3300; let gold = false, W = 0, H = 0, bits = [], gone = false;
   const size = () => { const r = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = innerWidth * r; H = cv.height = innerHeight * r; }; size(); addEventListener("resize", size);
   const R = (a, b) => a + Math.random() * (b - a), COL = ["#ffd83b", "#ffb400", "#fff2b0", "#e23a2e", "#2f6bff"];
