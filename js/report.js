@@ -1,7 +1,7 @@
 // 한 판이 끝난 뒤 피드백: 항목별 통과율 · 고칠 점과 이유 · 앞뒤 비교 · 다음 목표
 const LV = [[0, "기초 다지기", "아직 자세가 자리 잡는 중이에요. 한 가지씩 고치면 금방 좋아져요."], [1.7, "성장 중", "기본 자세가 생기고 있어요. 자주 틀리는 한두 가지만 잡으면 돼요."], [2.3, "안정", "대부분의 동작이 안정적이에요. 같은 자세를 반복하는 연습이 중요해요."], [2.75, "숙련", "거의 모든 항목을 지켰어요. 더 빠르게, 짝과 함께 도전해 봐요."]];
 const has = (w) => { const c = String(w).slice(-1).charCodeAt(0); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0; }, q = (w, a, b) => `'${w}'${has(w) ? a : b}`;
-const NEXT = { stance: "신호 스텝으로", step: "신호를 더 빠르게", tackle: "짝(또는 더미)과 함께", lockup: "짝과 가슴을 붙이며", sprawl: "반응 스프롤로", react: "반응 시간을 0.1초 줄여", standup: "짝이 등을 가볍게 누른 채" };
+const NEXT = { stance: "신호 스텝으로", step: "신호를 더 빠르게", drop: "낮춘 다음 바로 태클로", tackle: "짝(또는 더미)과 함께", lockup: "짝과 가슴을 붙이며", sprawl: "반응 스프롤로", react: "반응 시간을 0.1초 줄여", standup: "짝이 등을 가볍게 누른 채" };
 export function buildReport(type, name, results, checks, corr, unit, react) {
   const rs = results.filter((r) => !r.unclear), n = rs.length; if (!n) return null;
   const rate = (part, id) => { const s = part.map((r) => r.checks.find((c) => c.id === id)).filter((c) => c && !c.unknown); return s.length ? Math.round((s.filter((c) => c.pass).length / s.length) * 100) : null; };

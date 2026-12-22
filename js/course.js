@@ -1,0 +1,131 @@
+// 훈련 과정: 처음 온 학생이 1단계부터 따라가는 길 · 오늘 훈련 · 따라 하기 진행기 · 선수별 진도
+// 순서는 기본기(자세 → 움직임 → 레벨 낮추기 → 들어가기 → 들기 → 돌아 넣기)에 막기와 바닥 기술을 더한 것. 시간과 횟수는 시작값이며 지도자가 정함
+import { DEMOS } from "./figure.js";
+const $ = (id) => document.getElementById(id), KEY = "wrcoach.course.v1", esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ── 단계. t: 카메라가 판정하는 기술 / 없으면 스스로 점검. who: solo 혼자, pair 짝과, coach 지도자 옆에서만. s: 스타일(없으면 둘 다)
+export const STEPS = [
+  { id: "warm", n: "매트 약속과 준비운동", e: "다치지 않게 몸을 데워요", who: "solo", play: "warm", why: "몸이 데워진 뒤에 해야 덜 다쳐요. 매일 이걸로 시작해요.",
+    how: ["손톱을 짧게 깎고 시계·목걸이·반지를 빼요", "‘그만’ 소리가 나거나 짝이 매트를 두드리면 바로 놓아요", "아래 단추를 눌러 준비운동을 끝까지 따라 해요"], amt: "매일 8분쯤", bad: ["몸이 차가운데 바로 태클부터 하기", "목을 크게 빙빙 돌리기 → 천천히 앞뒤·옆으로만"],
+    ok: ["준비운동을 끝까지 했어요", "멈추는 신호 두 가지를 말할 수 있어요", "손톱과 장신구를 확인했어요"] },
+  { id: "fall", n: "안전하게 넘어지기", e: "뒤로 넘어져도 머리를 지켜요", who: "coach", film: "fall", why: "레슬링은 넘어지는 운동이에요. 머리와 손목을 지키는 법을 먼저 배워요.",
+    how: ["쪼그려 앉아 턱을 가슴 쪽으로 당겨요", "엉덩이 → 허리 → 등 순서로 둥글게 굴러요", "등이 닿을 때 두 팔 전체로 매트를 쳐요. 손바닥은 아래, 몸 옆 45도", "머리는 끝까지 매트에 닿지 않아요"], amt: "쪼그려 앉아서 10번 → 익숙해지면 서서 5번", bad: ["손을 뒤로 짚기 → 손목과 팔꿈치를 다쳐요", "턱이 들려 뒤통수가 닿기"],
+    ok: ["10번 모두 머리가 매트에 안 닿았어요", "손을 뒤로 짚지 않았어요", "지도자에게 보여 주고 확인받았어요"] },
+  { id: "stance", n: "기본자세", e: "무릎을 굽히고 낮게 서기", who: "solo", t: "stance", why: "모든 공격과 수비가 이 자세에서 나와요." , amt: "30초 × 3번", bad: ["허리만 숙이기 → 무릎을 굽혀요", "팔꿈치가 벌어지기"] },
+  { id: "step", n: "스텝", e: "낮은 자세 그대로 움직이기", who: "solo", t: "step", why: "멈춰 있으면 잡혀요. 움직이면서도 자세가 무너지지 않아야 해요.", amt: "30초 × 3번", bad: ["두 발이 모이거나 엇갈리기", "통통 뛰기 → 매트를 미끄러지듯"] },
+  { id: "drop", n: "레벨 낮추기", e: "무릎으로 뚝, 엉덩이를 낮추기", who: "solo", t: "drop", why: "태클도 던지기도 엉덩이가 상대보다 낮아야 시작돼요.", amt: "10번 × 3묶음", bad: ["허리만 숙이기", "낮추면서 손이 바닥으로 내려가기"] },
+  { id: "tackle", s: "free", n: "태클 들어가기", e: "낮춘 다음 상대에게 깊이 들어가기", who: "solo", t: "tackle", why: "자유형에서 가장 많이 쓰는 공격이에요. 상대 없이 발과 머리부터 맞춰요.", amt: "10번 × 3묶음", bad: ["머리를 숙이고 들어가기 → 목을 다쳐요", "멀리서 뛰어들기 → 한 걸음 안에서"] },
+  { id: "lockup", s: "greco", n: "허리 잡기 들어가기", e: "상체를 세우고 가슴을 붙이러 들어가기", who: "solo", t: "lockup", why: "그레코로만형은 허리 위만 공격해요. 가까이 붙는 것이 첫걸음이에요.", amt: "10번 × 3묶음", bad: ["허리를 숙여 팔만 뻗기", "멀리서 껴안기"] },
+  { id: "hand", n: "손싸움", e: "손목·목덜미를 잡아 틈을 만들기", who: "pair", film: "hand", why: "그냥 들어가면 막혀요. 상대의 몸이 서거나 팔이 열린 순간을 만들어요.",
+    how: ["기본자세로 마주 서서 두 손을 앞에 둬요", "한 손목을 두 손으로 잡아 옆으로 치우고 한 걸음 옆으로", "한 손은 목덜미, 한 손은 팔꿈치 안쪽을 잡고 짧게 당겼다 놓아요", "상대가 다시 일어서는 순간 레벨을 낮춰요"], amt: "30초씩 5번, 힘은 절반만", bad: ["목을 조르거나 손가락을 꺾기 → 반칙", "당기기만 하고 발이 멈추기"],
+    ok: ["발을 멈추지 않고 30초를 했어요", "당긴 뒤 바로 레벨을 낮췄어요", "짝과 역할을 바꿔서도 했어요"], tech: "손싸움과 틈 만들기" },
+  { id: "finish", s: "free", n: "태클 마무리", e: "다리를 잡고 끝까지 넘기기", who: "pair", film: "tackle", why: "들어가기만 하고 끝내지 못하면 점수가 없어요. 싱글레그부터 배우면 쉬워요.",
+    how: ["짝은 가만히 서 있고, 나는 다리 한쪽을 가슴에 붙여 안아요", "머리는 짝의 옆구리에 붙이고 등을 세워요", "발을 돌려 원을 그리며 걸어 짝의 남은 발을 무너뜨려요", "넘어지면 다리를 놓지 말고 바로 위로 올라가 눌러요"], amt: "좌우 5번 × 3묶음", bad: ["머리를 바깥으로 떨어뜨려 목이 눌리기", "넘기고 나서 멈추기"],
+    ok: ["머리가 짝 옆구리에 붙어 있었어요", "넘긴 뒤 3초 동안 눌렀어요", "지도자에게 보여 주고 확인받았어요"], tech: "싱글레그 태클" },
+  { id: "under", s: "greco", n: "겨드랑이 밑으로 팔 넣기", e: "팔을 먼저 넣어 몸을 붙이기", who: "pair", film: "lockup", why: "팔이 안쪽에 있는 선수가 상대를 움직여요.",
+    how: ["손바닥이 위를 보게 짝의 겨드랑이 밑으로 팔을 넣어요", "내 어깨로 짝의 겨드랑이를 들어 올리고 이마는 짝의 어깨 옆에", "다른 손은 짝의 손목이나 팔꿈치를 잡아요", "좌우를 번갈아 바꾸며 계속 움직여요"], amt: "30초씩 5번, 힘은 절반만", bad: ["팔꿈치가 벌어지기", "허리 아래를 잡기 → 반칙"],
+    ok: ["좌우 모두 팔을 넣었어요", "상체를 세운 채 움직였어요", "지도자에게 보여 주고 확인받았어요"], tech: "허리 잡아 넘기기" },
+  { id: "sprawl", s: "free", n: "스프롤", e: "태클이 오면 다리를 뒤로 빼서 막기", who: "solo", t: "sprawl", why: "태클을 막지 못하면 바로 2점을 잃어요.", amt: "10번 × 3묶음", bad: ["엉덩이를 들고 있기", "막고 나서 엎드려 쉬기"] },
+  { id: "react", s: "free", n: "반응 스프롤", e: "신호를 보자마자 막기", who: "solo", t: "react", why: "경기에서는 언제 들어올지 몰라요. 눈으로 보고 바로 움직여요.", amt: "10번 × 2묶음", bad: ["신호 전에 미리 움직이기"] },
+  { id: "spin", n: "막고 뒤로 돌기", e: "뒤로 돌아 허리를 감아 2점 따기", who: "pair", film: "spin", why: "가장 자주 나오는 득점이에요. 막는 데서 끝내지 않아요.",
+    how: ["엎드린 짝의 어깨를 가슴으로 누르고 시작해요", "무릎을 띄운 채 발끝으로 옆으로 돌아요", "짝의 뒤에서 허리를 감고 가슴을 등에 붙여요", "3초 동안 눌러 제압을 마쳐요"], amt: "좌우 5번 × 3묶음", bad: ["무릎을 끌며 돌기", "가슴이 떨어져 틈이 생기기"],
+    ok: ["발끝으로 돌았어요", "좌우 모두 했어요", "뒤에서 3초 눌렀어요"], tech: "빽잡기 (뒤로 돌기)" },
+  { id: "standup", n: "엎드린 자세에서 일어나기", e: "밑에 깔려도 다시 일어서기", who: "solo", t: "standup", why: "밑에 오래 있으면 굴려져서 계속 점수를 잃어요.", amt: "8번 × 3묶음", bad: ["엉덩이부터 들기", "일어나서 꼿꼿이 서 있기"] },
+  { id: "roll", n: "옆굴리기", e: "허리를 감아 옆으로 굴려 2점 따기", who: "coach", film: "roll", why: "한 번 넘긴 뒤 점수를 이어 가는 기술이에요. 막는 법도 함께 배워요.",
+    how: ["짝의 갈비뼈 아래를 두 팔로 감고 가슴을 붙여요", "엉덩이를 짝 옆으로 붙여 넣어요", "팔이 아니라 다리로 매트를 밀며 옆으로 굴러요", "막는 사람은 배를 매트에 붙이고 팔다리를 넓게 벌려요"], amt: "좌우 5번 × 2묶음, 천천히", bad: ["머리로 매트를 짚기 → 목을 다쳐요", "갈비뼈를 세게 조이기만 하기"],
+    ok: ["머리로 버티지 않았어요", "막는 자세도 해 봤어요", "지도자에게 보여 주고 확인받았어요"], tech: "옆굴리기 (거트 렌치)" },
+  { id: "lift", n: "들기와 돌아 넣기", e: "던지기 전에 배우는 기초", who: "coach", why: "큰 기술의 바탕이에요. 이 단계에서는 던지지 않고 자세만 익혀요.",
+    how: ["들기: 가슴을 붙이고 엉덩이를 짝보다 낮춘 뒤, 등을 세우고 무릎을 펴 발만 살짝 띄워요. 바로 내려놓아요", "돌아 넣기: 한 발을 짝 앞에 놓고, 다른 발을 뒤로 돌려 등을 돌려요", "엉덩이를 짝의 배 밑에 넣고 멈춰요. 넘기지 않아요"], amt: "각각 5번 × 2묶음, 몸무게가 비슷한 짝과", bad: ["허리를 굽힌 채 들기", "혼자 또는 친구끼리 던져 보기"],
+    ok: ["등을 세우고 들었어요", "끝까지 내려 주었어요", "지도자가 옆에서 봐 주었어요"], tech: "업어치기 · 엉치걸기" },
+  { id: "chain", n: "이어 하기와 조건 스파링", e: "배운 것을 이어서 경기처럼", who: "pair", play: "chain", why: "경기는 기술 하나로 끝나지 않아요. 막히면 바로 다음 동작이 나와야 해요.",
+    how: ["먼저 혼자: 아래 단추를 누르고 소리에 맞춰 움직여요", "조건 스파링 ①: 한 사람은 공격만, 한 사람은 막기만 30초", "조건 스파링 ②: 엎드린 자세에서 시작해 20초 안에 일어나기", "끝나면 잘된 것 하나, 고칠 것 하나를 서로 말해요"], amt: "혼자 2분 → 조건 스파링 30초 × 6번", bad: ["처음부터 힘으로 이기려 하기", "지친 채로 계속하기"],
+    ok: ["혼자 이어 하기 2분을 마쳤어요", "조건 스파링 두 가지를 했어요", "고칠 점 하나를 정했어요"] },
+];
+export const EASY = Object.fromEntries(STEPS.filter((s) => s.t).map((s) => [s.t, s.e]));
+
+// ── 따라 하기 묶음: [이름, 하는 법, 초]
+const R = {
+  warm: { n: "준비운동", list: [["매트 돌며 가볍게 뛰기", "숨이 조금 찰 만큼만. 방향을 한 번 바꿔요", 90], ["무릎 높이 · 뒤꿈치 차기", "20초씩 번갈아요", 40], ["옆으로 뛰기", "낮은 자세로 좌우 왕복", 30], ["어깨 돌리기", "앞으로 크게, 뒤로 크게", 30], ["엉덩이 관절 풀기", "한 발씩 앞으로 크게 디디고 몸통 돌리기", 40], ["곰 걸음", "손과 발로 걷기. 무릎은 매트에서 살짝 띄워요", 30], ["새우 빼기", "등을 대고 누워 발로 밀며 엉덩이 빼기", 40], ["앞구르기 · 옆구르기", "턱을 당기고 어깨로 둥글게", 40], ["목 버티기", "손바닥으로 이마·뒤통수·옆머리를 밀고 목은 버텨요. 방향마다 8초, 아프면 멈춰요", 40], ["엉덩이 들기", "누워서 엉덩이를 천천히 올렸다 내리기", 30], ["기본자세 스텝", "마지막은 레슬링 자세로 앞뒤·좌우", 40]] },
+  cool: { n: "정리운동", list: [["천천히 걷기", "숨이 가라앉을 때까지", 60], ["엉덩이 앞쪽 늘리기", "한쪽 무릎을 꿇고 앞으로. 좌우 20초씩", 40], ["허벅지 뒤쪽 늘리기", "앉아서 발끝 쪽으로, 등은 곧게. 좌우 20초씩", 40], ["가슴과 어깨 늘리기", "벽에 팔을 대고 몸을 돌리기. 좌우 20초씩", 40], ["등 둥글게 · 펴기", "네발 자세에서 천천히", 30], ["누워서 숨 고르기", "4초 들이쉬고 6초 내쉬기", 40]] },
+  power: { n: "기초 체력", list: [["앉았다 일어나기", "가슴을 세우고 무릎은 발끝 방향", 40], ["쉬기", "", 20], ["팔굽혀펴기", "힘들면 무릎을 대고", 40], ["쉬기", "", 20], ["수건 당기기 버티기", "문이 아니라 기둥이나 짝과 수건을 잡고 버티기", 30], ["쉬기", "", 20], ["엎드려 버티기", "배에 힘을 주고 엉덩이를 처지지 않게", 30], ["쉬기", "", 20], ["스프롤하고 일어나기", "정확하게, 서두르지 않고", 40], ["쉬기", "", 20], ["한 발씩 앞으로 앉기", "무릎이 안으로 모이지 않게", 40], ["쉬기", "", 20], ["엉덩이 들고 버티기", "누워서 발로 밀기", 30], ["쉬기", "", 40]], round: 2 },
+};
+const CALLS = { free: ["스텝!", "낮추고!", "태클!", "스프롤!", "낮추고, 태클!", "태클, 다시 기본자세!", "스프롤, 뒤로 돌기!", "왼쪽!", "오른쪽!"], greco: ["스텝!", "낮추고!", "가슴 붙이기!", "팔 넣기!", "낮추고, 허리 잡기!", "왼쪽!", "오른쪽!", "다시 기본자세!"] };
+const WEEK = [["월", "배우기", "새 단계 하나 + 지난 단계 복습"], ["화", "체력", "기초 체력 + 스텝·레벨 낮추기"], ["수", "짝 연습", "손싸움 · 마무리 · 뒤로 돌기"], ["목", "바닥", "일어나기 · 옆굴리기 + 기초 체력"], ["금", "경기처럼", "이어 하기 + 조건 스파링 + 내 영상 보기"], ["토", "쉬거나 가볍게", "걷기 · 늘리기"], ["일", "쉬는 날", "몸이 강해지는 시간이에요"]];
+const MATCH = [["일주일 전", ["새 기술은 그만, 가장 자신 있는 공격 하나와 막기 하나만 다듬어요", "체급과 몸무게는 지도자·보호자와 함께 확인해요. 굶거나 물을 끊지 않아요"]], ["하루 전", ["경기복 · 신발 · 수건 · 물 · 여벌 옷을 챙겨요", "훈련은 가볍게, 평소 시각에 자요"]], ["경기 날", ["먹어 본 음식만, 물은 조금씩 자주", "경기 20분쯤 전에 준비운동을 다시 해서 땀이 살짝 나게", "첫 30초에 할 것 하나만 정해요. 예: ‘낮게, 손목 먼저’"]], ["경기 뒤", ["악수하고 상대 지도자에게도 인사해요", "잃은 점수를 ‘스파링 점수판’에 적고 ‘내 약점’에서 다음 연습을 골라요"]]];
+const WHO = { solo: ["혼자", "solo"], pair: ["짝과 함께", "pair"], coach: ["지도자 옆에서만", "coach"] };
+
+let O = null, db = {}, open = null, P = null;
+try { db = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
+const mine = () => (db[O.who() || "_"] = db[O.who() || "_"] || { done: {}, chk: {}, best: {} });
+export const list = () => STEPS.filter((s) => !s.s || s.s === O.style());
+// 판정 단계는 ‘한 판의 70% 이상을 별 3개’로 통과. 예전 기록도 인정
+const NEED = 0.7, MIN = { stance: 5, step: 5 };
+const passed = (s) => { const m = mine(); if (m.done[s.id]) return true; if (!s.t || !O.who()) return false; const r = O.history(O.who()).find((x) => x.type === s.t && x.n >= (MIN[s.t] || 5) && x.pass / x.n >= NEED); if (r) { m.done[s.id] = r.at.slice(0, 10); keep(); } return !!r; };
+const next = () => list().find((s) => !passed(s)) || null;
+const day = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
+export function init(o) { O = o; }
+// 연습 한 판이 끝났을 때: 이 단계를 통과했는지
+export function result(t, pass, n) {
+  const s = list().find((x) => x.t === t); if (!s) return null; const m = mine(), was = passed(s), rate = n ? pass / n : 0, i = list().indexOf(s) + 1; m.best[s.id] = Math.max(m.best[s.id] || 0, Math.round(rate * 100));
+  const ok = n >= (MIN[t] || 5) && rate >= NEED; if (ok && !was) m.done[s.id] = day(); keep(); const nx = next();
+  return { now: ok && !was, ok: ok || was, text: ok && !was ? `훈련 과정 ${i}단계 통과!${nx ? ` 다음은 ‘${nx.n}’` : " 모든 단계를 마쳤어요"}` : was ? `훈련 과정 ${i}단계는 이미 통과했어요` : `훈련 과정 ${i}단계: 별 3개가 70% 이상이면 통과 (지금 ${Math.round(rate * 100)}%)` };
+}
+// 홈의 띠
+export function band() {
+  const L = list(), d = L.filter(passed).length, nx = next(); $("cbTitle").textContent = nx ? `${L.indexOf(nx) + 1}단계 · ${nx.n}` : "모든 단계를 마쳤어요!"; $("cbSub").textContent = nx ? nx.e : "약한 단계를 다시 골라 연습해요"; $("cbBar").innerHTML = L.map((s) => `<i class="${passed(s) ? "on" : s === nx ? "now" : ""}"></i>`).join(""); $("cbCount").textContent = `${d} / ${L.length}단계`; $("cbGo").textContent = d ? "이어서 하기" : "1단계부터 시작";
+}
+export function render() {
+  if (!O || !$("crList")) return; const L = list(), nx = next(), d = L.filter(passed).length, m = mine(), who = O.who();
+  const sel = $("crWho"); sel.replaceChildren(new Option("이름 없이 하기", ""), ...O.players().map((n) => new Option(n, n))); sel.value = who;
+  $("crHead").innerHTML = `<div class="cr-prog"><b>${d}<small> / ${L.length}단계</small></b><div class="cb-bar">${L.map((s) => `<i class="${passed(s) ? "on" : s === nx ? "now" : ""}"></i>`).join("")}</div></div>`;
+  if (open === null) open = nx ? nx.id : "";
+  $("crList").innerHTML = L.map((s, i) => card(s, i, nx, m)).join(""); $("crList").querySelectorAll("[data-fig]").forEach((b) => O.demo(b, b.dataset.fig, { label: b.dataset.label + " 시범 그림" }));
+  $("crToday").innerHTML = today(nx).map(([a, b, c, act], i) => `<li><i>${i + 1}</i><span><b>${esc(a)}</b><small>${esc(b)}</small></span><em>${c}</em>${act ? `<button class="btn small${i ? "" : " primary"}" ${act}>${i ? "열기" : "시작"}</button>` : ""}</li>`).join("");
+}
+function card(s, i, nx, m) {
+  const on = open === s.id, ok = passed(s), [wn, wc] = WHO[s.who], best = m.best[s.id], ck = m.chk[s.id] || [];
+  return `<article class="cr-step${ok ? " ok" : ""}${s === nx ? " now" : ""}${on ? " open" : ""}" id="st-${s.id}"><button class="cr-top" data-open="${s.id}" aria-expanded="${on}"><i>${ok ? "✓" : i + 1}</i><span><b>${esc(s.n)}</b><small>${esc(s.e)}</small></span><em class="w-${wc}">${wn}</em></button>` + (on ? `<div class="cr-body">
+    ${DEMOS[s.t || s.film] ? `<div class="fig big" data-fig="${s.t || s.film}" data-label="${esc(s.n)}"></div>` : ""}<p class="cr-why">${esc(s.why)}</p>
+    ${s.who === "coach" ? `<p class="safe-note">⚠️ 지도자가 바로 옆에 있을 때만 해요. 혼자 또는 친구끼리 하지 않아요.</p>` : ""}
+    ${s.how ? `<h3>이렇게 해요</h3><ol class="cr-how">${s.how.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
+    <div class="cr-two"><div><h3>얼마나</h3><p>${esc(s.amt)}</p></div><div><h3>자주 하는 실수</h3><ul>${s.bad.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
+    ${s.t ? `<h3>통과하려면</h3><p>카메라 판정으로 한 판의 <b>70% 이상 별 3개</b>${best ? ` <span class="muted">(지금까지 최고 ${best}%)</span>` : ""}</p><div class="row"><button class="btn primary big" data-go="${s.t}">📷 연습하고 판정받기</button></div>`
+      : `<h3>통과하려면</h3><div class="cr-chk">${s.ok.map((x, k) => `<label><input type="checkbox" data-chk="${s.id}" data-k="${k}"${ck[k] ? " checked" : ""}> <span>${esc(x)}</span></label>`).join("")}</div><div class="row">${s.play ? `<button class="btn primary big" data-play="${s.play}">▶ 따라 하기 시작</button>` : ""}${s.tech ? `<button class="btn${s.play ? "" : " primary"}" data-ask="${esc(s.tech)}">🎬 내 영상으로 확인</button>` : ""}</div>`}
+    ${ok ? `<p class="saved-note">${esc(m.done[s.id])}에 통과했어요</p>` : ""}</div>` : "") + `</article>`;
+}
+// 오늘 훈련: 준비운동 → 복습 → 오늘 배울 것 → 이어 하기 → 정리
+function today(nx) {
+  const L = list(), old = L.filter((s) => passed(s) && s.t), m = mine(), rev = old.sort((a, b) => (m.done[a.id] < m.done[b.id] ? -1 : 1))[new Date().getDate() % Math.max(1, old.length)], out = [["준비운동", "몸을 데우고 목과 어깨까지", "8분", 'data-play="warm"']];
+  if (rev && rev !== nx) out.push([`복습: ${rev.n}`, "지난번보다 하나라도 더", "5분", `data-go="${rev.t}"`]);
+  if (nx && nx.id !== "warm") out.push([`오늘 배울 것: ${nx.n}`, nx.amt, "15분", nx.t ? `data-go="${nx.t}"` : `data-open="${nx.id}"`]); else if (nx) { const s = L.find((x) => x.t === "stance"); out.push([`오늘 배울 것: ${s.n}`, s.amt, "15분", 'data-go="stance"']); }
+  out.push(["이어 하기", "소리에 맞춰 혼자서", "2분", 'data-play="chain"'], ["기초 체력", "힘들면 쉬는 시간을 늘려요", "13분", 'data-play="power"'], ["정리운동", "숨을 고르고 천천히 늘리기", "4분", 'data-play="cool"']); return out;
+}
+// ── 따라 하기 진행기 ──
+function play(id) {
+  quiet(); const ch = id === "chain"; let L; if (ch) L = [["준비", "기본자세로 서요. 소리가 나오면 바로 움직여요", 5], ["이어 하기", "", 50], ["쉬기", "걸으며 숨 고르기", 20], ["이어 하기", "", 50]]; else { const r = R[id]; L = []; for (let k = 0; k < (r.round || 1); k++) L.push(...r.list); if (L[L.length - 1][0] === "쉬기") L.pop(); }
+  P = { id, name: ch ? "이어 하기" : R[id].n, L, i: 0, left: L[0][2], on: true, call: 3 }; $("gdDlg").showModal(); O.awake(true); say(); draw(); P.tm = setInterval(tick, 1000);
+}
+const say = () => { const x = P.L[P.i]; O.say(x[0] + (x[1] && x[0] !== "쉬기" ? ". " + x[1] : "")); };
+function tick() {
+  if (!P || !P.on) return; P.left--; if (P.left <= 3 && P.left > 0) O.beep(660, 0.08);
+  if (P.id === "chain" && P.L[P.i][0] === "이어 하기" && P.left > 2 && --P.call <= 0) { const C = CALLS[O.style()]; let c; do c = C[(Math.random() * C.length) | 0]; while (c === P.word); P.word = c; O.say(c); P.call = 3 + ((Math.random() * 2) | 0); }
+  if (P.left <= 0) return move(1); draw();
+}
+function move(d) { const n = P.i + d; if (n < 0) return; if (n >= P.L.length) return finish(); P.i = n; P.left = P.L[n][2]; P.word = ""; P.call = 2; O.beep(988, 0.15); say(); draw(); }
+function draw() {
+  const x = P.L[P.i], ch = P.id === "chain" && x[0] === "이어 하기", nx = P.L[P.i + 1]; $("gdName").textContent = `${P.name} ${P.i + 1}/${P.L.length}`; $("gdNow").textContent = ch ? P.word || "준비…" : x[0]; $("gdHow").textContent = ch ? "소리에 맞춰 바로 움직이고 기본자세로 돌아와요" : x[1]; $("gdSec").textContent = P.left; $("gdRing").style.setProperty("--p", P.left / x[2]); $("gdDlg").classList.toggle("rest", x[0] === "쉬기"); $("gdNext").textContent = nx ? `다음: ${nx[0]}` : "마지막이에요"; $("gdGo").textContent = P.on ? "⏸ 멈춤" : "▶ 계속";
+}
+function finish() { const id = P.id, n = P.name, m = mine(), s = STEPS.find((x) => x.play === id); clearInterval(P.tm); P.fin = true; P.on = false; O.beep(1100, 0.25); O.say(`${n} 끝! 수고했어요`); $("gdNow").textContent = `${n} 끝!`; $("gdHow").textContent = "물을 조금 마시고 숨을 골라요. 아픈 곳이 있으면 지도자에게 말해요."; $("gdSec").textContent = "✓"; $("gdNext").textContent = ""; $("gdGo").textContent = "닫기"; if (s) { (m.chk[s.id] = m.chk[s.id] || [])[0] = true; check(s, m); } }
+function check(s, m) { const ok = s.ok.every((_, k) => (m.chk[s.id] || [])[k]); if (ok && !m.done[s.id]) { m.done[s.id] = day(); O.say(`${s.n} 통과!`); } else if (!ok) delete m.done[s.id]; keep(); return ok; }
+export function quiet() { if (!P) return; clearInterval(P.tm); P = null; O.awake(false); const d = $("gdDlg"); if (d.open) d.close(); }
+
+document.addEventListener("click", (e) => {
+  const q = (a) => e.target.closest(`#courseScr [${a}], #crBand [${a}]`); let b;
+  if ((b = q("data-open"))) { const id = b.dataset.open, same = open === id && b.classList.contains("cr-top"); open = same ? "" : id; render(); const c = $("st-" + id); if (c && !same) c.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+  if ((b = q("data-go"))) return O.go(b.dataset.go); if ((b = q("data-play"))) return play(b.dataset.play); if ((b = q("data-ask"))) return O.coach(b.dataset.ask);
+});
+$("crList").addEventListener("change", (e) => { const b = e.target.closest("[data-chk]"); if (!b) return; const m = mine(), id = b.dataset.chk, s = STEPS.find((x) => x.id === id); (m.chk[id] = m.chk[id] || [])[+b.dataset.k] = b.checked; const ok = check(s, m); if (ok) { const nx = next(); open = nx ? nx.id : ""; render(); if (nx) $("st-" + nx.id).scrollIntoView({ block: "center", behavior: "smooth" }); } else if (s === undefined || $("st-" + id).classList.contains("ok")) render(); });
+$("crWho").onchange = (e) => { O.setWho(e.target.value); open = null; render(); }; $("crAdd").onclick = () => O.addPlayer(() => { open = null; render(); });
+$("gdGo").onclick = () => { if (!P || P.fin) { quiet(); render(); return; } P.on = !P.on; draw(); }; $("gdPrev").onclick = () => P && !P.fin && move(-1); $("gdSkip").onclick = () => P && !P.fin && move(1); $("gdClose").onclick = () => { quiet(); render(); }; $("gdDlg").addEventListener("close", () => { if (P) { quiet(); render(); } });
+$("crWeek").innerHTML = WEEK.map(([a, b, c]) => `<li><b>${a}</b><span><strong>${b}</strong>${c}</span></li>`).join(""); $("crMatch").innerHTML = MATCH.map(([a, L]) => `<div><h3>${a}</h3><ul>${L.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");

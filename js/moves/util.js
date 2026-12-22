@@ -36,6 +36,6 @@ export function position(kind) {
       const T = Math.hypot(((lms[11].x + lms[12].x - lms[23].x - lms[24].x) / 2) * aspect, (lms[11].y + lms[12].y - lms[23].y - lms[24].y) / 2);
       if (T > 0 && w / T > 0.62) return { ok: false, msg: "옆모습이 보이게 몸을 옆으로 돌려요" };
     }
-    return { ok: true, msg: { stance: "좋아요! 무릎을 굽혀 기본자세를 잡아요", tackle: "좋아요! 기본자세로 멈췄다가 들어가요", lockup: "좋아요! 자세를 세우고 멈췄다가 들어가요", sprawl: "좋아요! 기본자세로 멈췄다가 스프롤!", standup: "좋아요! 손과 무릎을 매트에 대고 준비해요" }[kind] };
+    return { ok: true, msg: { stance: "좋아요! 무릎을 굽혀 기본자세를 잡아요", drop: "좋아요! 기본자세로 멈췄다가 뚝 낮춰요", tackle: "좋아요! 기본자세로 멈췄다가 들어가요", lockup: "좋아요! 자세를 세우고 멈췄다가 들어가요", sprawl: "좋아요! 기본자세로 멈췄다가 스프롤!", standup: "좋아요! 손과 무릎을 매트에 대고 준비해요" }[kind] };
   };
 }

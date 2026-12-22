@@ -1,8 +1,8 @@
 // 선수별 기록: 이 기기의 브라우저에만 저장. 선수 이름(별명)과 숫자만 (영상은 저장하지 않음)
 // cls 칸에 선수 이름을 넣고 no는 1로 둠
 const KEY = "wrcoach.records.v1", APP = "wrcoach";
-export const TYPES = ["stance", "step", "tackle", "lockup", "sprawl", "react", "standup"];
-export const NAMES = { stance: "기본자세", step: "신호 스텝", tackle: "태클 들어가기", lockup: "허리 잡기", sprawl: "스프롤", react: "반응 스프롤", standup: "파테르 일어나기" };
+export const TYPES = ["stance", "step", "drop", "tackle", "lockup", "sprawl", "react", "standup"];
+export const NAMES = { stance: "기본자세", step: "신호 스텝", drop: "레벨 낮추기", tackle: "태클 들어가기", lockup: "허리 잡기", sprawl: "스프롤", react: "반응 스프롤", standup: "파테르 일어나기" };
 export const isSec = (t) => t === "stance" || t === "step";
 export const clsName = (c) => c;
 const pct = (a, b) => (b ? Math.round((a / b) * 100) : null), pad = (n) => String(n).padStart(2, "0"), cell = (v) => String(v ?? "").replace(/[\t\n\r]/g, " ");

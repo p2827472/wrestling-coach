@@ -58,6 +58,9 @@ export function poseAt(seq, t) {
 export const DEMOS = {
   stance:  { seq: [[0, "stance"], [1, "stanceB"], [2, "stance"]], view: [-1.3, 2.3] },
   step:    { seq: [[0, "stance"], [0.6, "stanceB"], [1.2, "stance"], [1.8, "level"], [2.4, "level"], [3, "stance"]], sway: 0.55, view: [-1.7, 2.3] },
+  drop:    { seq: [[0, "stance"], [0.9, "stance"], [1.2, "level"], [1.8, "level"], [2.3, "stance"], [2.8, "stance"]], view: [-1.3, 2.3] },
+  fall:    { seq: [[0, "level"], [0.8, "level"], [1.4, "stance"], [2, "stance"]], view: [-1.7, 1.9] },
+  hand:    { seq: [[0, "stance"], [1.2, "stanceB"], [1.8, "level"], [2.4, "level"], [3, "stance"]], view: [-1.2, 3.4], foe: { x: 2.75, seq: [[0, "stance"], [1.5, "tall"], [3, "stance"]] } },
   tackle:  { seq: [[0, "stance"], [0.9, "stance"], [1.3, "level"], [1.65, "shoot"], [2.1, "drive"], [2.8, "drive"], [3.6, "stance"]], view: [-1.2, 3.6],
              foe: { x: 2.95, seq: [[0, "stance"], [1.5, "stanceB"], [1.75, "grab"], [2.1, "stand"], [2.8, "stand"], [3.6, "stance"]] } },
   lockup:  { seq: [[0, "tall"], [0.9, "tall"], [1.4, "lock1"], [1.8, "lock2"], [2.7, "lock2"], [3.6, "tall"]], view: [-1.2, 3.4], foe: { x: 2.75, seq: [[0, "tall"], [1.7, "tall"], [2.0, "held"], [2.7, "held"], [3.6, "tall"]] } },

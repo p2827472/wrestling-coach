@@ -27,6 +27,18 @@ export const CONFIG = {
     dropMin: 0.18,          // '낮춰!'에서 엉덩이가 이만큼 내려가면 성공
   },
 
+  // 레벨 낮추기 (옆에서 촬영, 혼자)
+  drop: {
+    name: "레벨 낮추기", badge: "레벨 낮추기 완성", cameraDistance: "3~4m", view: "옆", unit: "번", target: 10,
+    readySeconds: 0.3, startDrop: 0.14, timeout: 2.5,
+    stars: { three: 4, two: 3, must: "depth" },
+    levels: {
+      strict:  { dropMin: 0.45, leanMax: 42, headMin: 0.22, reachMin: 0.25, downSec: 0.45 },
+      normal:  { dropMin: 0.32, leanMax: 52, headMin: 0.14, reachMin: 0.15, downSec: 0.65 },
+      lenient: { dropMin: 0.22, leanMax: 62, headMin: 0.06, reachMin: 0.05, downSec: 0.95 },
+    },
+  },
+
   // 태클 들어가기 (옆에서 촬영, 상대 없이)
   tackle: {
     name: "태클 들어가기", badge: "태클 진입 완성", cameraDistance: "4~5m", view: "옆", unit: "번", target: 10,

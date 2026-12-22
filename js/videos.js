@@ -18,7 +18,7 @@ export const VIDEOS = {
     ["r6HR9aWdKP0", "국가대표가 알려 주는 정면태클 방어", "윤소영 코치", "손·머리·엉덩이로 차례로 막기"],
   ],
 };
-VIDEOS.step = VIDEOS.stance; VIDEOS.react = VIDEOS.sprawl; VIDEOS.standup = []; VIDEOS.lockup = [];
+VIDEOS.step = VIDEOS.stance; VIDEOS.react = VIDEOS.sprawl; VIDEOS.drop = []; VIDEOS.standup = []; VIDEOS.lockup = [];
 export const LINKS = [
   ["https://www.kor-wrestling.or.kr/wrestling/skill/index02.php", "대한레슬링협회 · 자유형 기술", "정면태클·스프롤 등 22가지 기술 이름과 움직이는 그림"],
   ["https://www.kor-wrestling.or.kr/wrestling/skill/index.php", "대한레슬링협회 · 그레코로만형 기술", "옆굴리기·업어치기 등 상체 기술"],

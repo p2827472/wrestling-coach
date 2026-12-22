@@ -3,6 +3,7 @@ import { CONFIG, VERSION } from "../config.js";
 import { createPose, startCamera, stopCamera, runLoop } from "./pose.js";
 import { BONES, LM, Smoother, pickMainPerson, body } from "./angles.js";
 import * as Stance from "./moves/stance.js";
+import * as Drop from "./moves/drop.js";
 import * as Tackle from "./moves/tackle.js";
 import * as Sprawl from "./moves/sprawl.js";
 import { LOCK } from "./moves/tackle.js";
@@ -22,6 +23,8 @@ import { TECHS } from "./techs.js";
 import { stopMirror } from "./tools.js";
 import * as Referee from "./referee.js";
 import * as Club from "./club.js";
+import * as Course from "./course.js";
+import * as Coach from "./coach.js";
 
 const $ = (id) => document.getElementById(id), all = (q, r = document) => [...r.querySelectorAll(q)];
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -34,13 +37,14 @@ const state = { type: "tackle", level: CONFIG.defaultLevel, teacher: false, faci
 // ── 기술별 판정 묶음 ──
 const mk = (M, kind, J) => ({ judge: new J(CONFIG), checks: M.CHECKS, msgs: M.MSGS, corr: M.CORR, phases: M.PHASES, position: position(kind) });
 const noReact = Sprawl.CHECKS.filter((c) => c.id !== "react");
-const ACTS = { stance: mk(Stance, "stance", Stance.StanceJudge), step: mk(Stance, "stance", Stance.StanceJudge), tackle: mk(Tackle, "tackle", Tackle.TackleJudge), lockup: { judge: new Tackle.TackleJudge(CONFIG, "lockup"), checks: LOCK.CHECKS, msgs: LOCK.MSGS, corr: LOCK.CORR, phases: LOCK.PHASES, position: position("lockup") }, sprawl: { ...mk(Sprawl, "sprawl", Sprawl.SprawlJudge), checks: noReact }, react: mk(Sprawl, "sprawl", Sprawl.SprawlJudge), standup: mk(Standup, "standup", Standup.StandupJudge) };
+const ACTS = { stance: mk(Stance, "stance", Stance.StanceJudge), step: mk(Stance, "stance", Stance.StanceJudge), drop: mk(Drop, "drop", Drop.DropJudge), tackle: mk(Tackle, "tackle", Tackle.TackleJudge), lockup: { judge: new Tackle.TackleJudge(CONFIG, "lockup"), checks: LOCK.CHECKS, msgs: LOCK.MSGS, corr: LOCK.CORR, phases: LOCK.PHASES, position: position("lockup") }, sprawl: { ...mk(Sprawl, "sprawl", Sprawl.SprawlJudge), checks: noReact }, react: mk(Sprawl, "sprawl", Sprawl.SprawlJudge), standup: mk(Standup, "standup", Standup.StandupJudge) };
 const CHECK_NAMES = {}; for (const a of Object.values(ACTS)) for (const c of a.checks) CHECK_NAMES[c.id] = CHECK_NAMES[c.id] || c.name;
 // ── 자유형 · 그레코로만형, 기술 이름과 점수 (점수: 세계레슬링연맹 규정 제38조) ──
-const STYLES = { free: "자유형", greco: "그레코로만형" }, SKILLS = { free: ["stance", "step", "tackle", "sprawl", "react", "standup"], greco: ["stance", "step", "lockup", "standup"] };
+const STYLES = { free: "자유형", greco: "그레코로만형" }, SKILLS = { free: ["stance", "step", "drop", "tackle", "sprawl", "react", "standup"], greco: ["stance", "step", "drop", "lockup", "standup"] };
 const T24 = "넘겨서 뒤에서 제압하면 2점, 바로 등이 매트를 향하면 4점";
 const PTS = {
   stance: [["기본자세", "0", "점수는 없지만 모든 득점의 시작"]], step: [["신호 스텝", "0", "움직이며 득점 기회를 만드는 연습"]],
+  drop: [["레벨 낮추기", "0", "점수는 없지만 모든 태클과 던지기가 여기서 시작해요"]],
   tackle: [["정면태클", "2~4", T24], ["싱글레그 태클", "2~4", T24], ["인사이드태클", "2~4", T24], ["아웃사이드태클", "2~4", T24], ["로우싱글", "2", "넘겨서 뒤에서 제압하면 2점"]],
   lockup: [["허리 잡아 넘기기", "2~4", T24], ["안아넘기기", "2~4", T24], ["리프트 들어가기", "4~5", "크게 들어 던지는 기술. 여기서는 들어가는 동작까지만 연습해요"]],
   sprawl: [["스프롤", "0→2", "막기만 하면 0점, 뒤로 돌아 제압하면 2점"]], react: [["반응 스프롤", "0→2", "막기만 하면 0점, 뒤로 돌아 제압하면 2점"]],
@@ -55,7 +59,7 @@ const segWire = (id, fn) => $(id).addEventListener("click", (e) => { const b = e
 const segSet = (id, v) => all("button", $(id)).forEach((x) => x.classList.toggle("on", (x.dataset.v ?? x.dataset.t ?? x.dataset.level) === v));
 
 // ───────────────────── 화면 이동 ─────────────────────
-const SCREENS = { landing: "landing", home: "home", practice: "practice", compare: "compareScr", learn: "learnScr", rules: "rulesScr", tools: "toolsScr", records: "recordsScr", club: "clubScr" };
+const SCREENS = { landing: "landing", home: "home", practice: "practice", compare: "compareScr", learn: "learnScr", rules: "rulesScr", tools: "toolsScr", records: "recordsScr", club: "clubScr", course: "courseScr", coach: "coachScr" };
 let current = "landing", navPop = false, navDepth = 0;
 function show(name) {
   if (!navPop && name !== current) { try { history.pushState({ s: name }, ""); navDepth++; } catch {} }
@@ -63,7 +67,7 @@ function show(name) {
   if (current === "tools" && name !== "tools") stopMirror(); if (current === "compare" && name !== "compare") cmpStop();
   $("siteNav").hidden = name === "practice" || name === "compare"; $("backFab").hidden = ["landing", "practice", "compare"].includes(name);
   current = name; document.body.dataset.screen = document.documentElement.dataset.screen = name;
-  if (name === "landing") renderSide(); if (name === "records") renderRecords(); if (name === "learn") renderLearn(); if (name !== "practice") window.scrollTo(0, 0);
+  if (name === "landing") renderSide(); if (name === "records") renderRecords(); if (name === "learn") renderLearn(); if (name === "course") Course.render(); if (current !== "course") Course.quiet(); if (name === "coach") Coach.open(); else Coach.stop(); if (name !== "practice") window.scrollTo(0, 0);
 }
 const leavePractice = () => { if (current === "practice") goHome(); };
 try { history.replaceState({ s: "landing" }, ""); } catch {}
@@ -71,6 +75,7 @@ window.addEventListener("popstate", (e) => { const to = (e.state && e.state.s) |
 document.addEventListener("click", (e) => {
   const n = e.target.closest("[data-nav]"); if (n) { show(n.dataset.nav); return; }
   const cb = e.target.closest("[data-club]"); if (cb) { show("club"); segSet("clTabs", cb.dataset.club); Club.open(); Club.tab(cb.dataset.club); return; }
+  const co = e.target.closest("[data-coach]"); if (co) { show("coach"); Coach.pick(co.dataset.coach); return; }
   const t = e.target.closest("[data-tool]"); if (t) { show("tools"); pickTool(t.dataset.tool); return; }
   const c = e.target.closest(".pick-card[data-type], .qs-tile[data-type]"); if (c) { $("quickDlg").close(); openSetup(c.dataset.type); }
 });
@@ -78,6 +83,9 @@ const pickTool = (t) => { segSet("toolTabs", t); $("toolMirror").hidden = t !== 
 Referee.setConfig(() => claudeCfg); Club.init({ players: () => records.classes, history: (n) => records.of(n), names: NAMES, go: (t) => { setType(t); show("home"); } }); segWire("clTabs", (t) => Club.tab(t));
 segWire("toolTabs", pickTool);
 $("navHome").onclick = $("fabHome").onclick = () => show("landing"); $("fabBack").onclick = () => (navDepth > 0 ? history.back() : show("landing"));
+Course.init({ who: () => state.cls, style: () => state.style, players: () => records.classes, setWho: (n) => { state.cls = n; remember(); renderClassSel(); }, addPlayer, history: (n) => records.of(n), go: (t) => { state.course = true; openSetup(t); }, coach: (n) => { show("coach"); Coach.pick(n); }, demo, names: NAMES, say: (x) => voice.say(x, true), beep: (f, d) => beep(f, d), awake: keepAwake });
+Coach.init({ who: () => state.cls, style: () => state.style, cfg: () => claudeCfg, judge: (t, f) => { setType(t); renderClassSel(); show("home"); startPractice("file", f); }, points: (t) => ACTS[t].checks.map((c) => ({ name: c.name, how: ACTS[t].corr[c.id].how, drill: ACTS[t].corr[c.id].drill })), skills: () => SKILLS[state.style], names: NAMES });
+$("quickCourse").onclick = () => { $("quickDlg").close(); show("course"); };
 $("quickStart").onclick = () => $("quickDlg").showModal(); $("quickClose").onclick = () => $("quickDlg").close(); $("quickDlg").addEventListener("click", (e) => { if (e.target.id === "quickDlg") $("quickDlg").close(); });
 $("openCredits").onclick = () => $("creditsDlg").showModal();
 $("catChips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const s = b.dataset.sec; all("button", $("catChips")).forEach((x) => x.classList.toggle("on", x === b)); all("#landing .sec").forEach((d) => (d.hidden = s !== "all" && d.dataset.sec !== s)); all("#landing .why, #installBox").forEach((d) => (d.hidden = s !== "all")); });
@@ -101,7 +109,7 @@ let techK = "all"; segWire("techTabs", (k) => renderTech((techK = k)));
 // ───────────────────── 준비 화면 ─────────────────────
 function setStyle(s) {
   state.style = s === "greco" ? "greco" : "free"; try { localStorage.setItem("wrcoach.style", state.style); } catch {} document.body.dataset.style = state.style; all("[data-style-pick]").forEach((b) => { const on = b.dataset.stylePick === state.style; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-  ACTS.stance.judge.greco = ACTS.step.judge.greco = state.style === "greco"; const L = SKILLS[state.style]; all("[data-type]").forEach((b) => b !== document.body && (b.hidden = !L.includes(b.dataset.type))); all("#learnTabs button").forEach((b) => (b.hidden = !L.includes(b.dataset.t))); if (!L.includes(learnT)) learnT = L[2]; if (!L.includes(state.type)) setType(L[2]); if (A) renderSkillBar(); all(".st-name").forEach((e) => (e.textContent = STYLES[state.style])); renderTech(techK);
+  ACTS.stance.judge.greco = ACTS.step.judge.greco = state.style === "greco"; const L = SKILLS[state.style]; all("[data-type]").forEach((b) => b !== document.body && (b.hidden = !L.includes(b.dataset.type))); all("#learnTabs button").forEach((b) => (b.hidden = !L.includes(b.dataset.t))); if (!L.includes(learnT)) learnT = "stance"; if (!L.includes(state.type)) setType("stance"); if (A) renderSkillBar(); all(".st-name").forEach((e) => (e.textContent = STYLES[state.style])); renderTech(techK);
 }
 all("[data-style-pick]").forEach((b) => (b.onclick = () => { setStyle(b.dataset.stylePick); if (current === "learn") renderLearn(); }));
 function pickTech(i) { state.tech = PTS[state.type][i]; const T = state.tech; $("techPick").innerHTML = PTS[state.type].map((x, k) => `<button data-i="${k}" class="${k === i ? "on" : ""}">${esc(x[0])} <span class="pt">${x[1]}점</span></button>`).join(""); $("techNote").innerHTML = `<b>${STYLES[state.style]} · ${esc(T[0])}</b> — ${esc(T[2])}`; }
@@ -148,7 +156,7 @@ $("voiceOn").onchange = (e) => { voice.on = e.target.checked; updateVoiceBtn(); 
 $("modelSel").onchange = (e) => { state.model = e.target.value; if (state.landmarker && current !== "practice") { try { state.landmarker.close(); } catch {} } state.landmarker = null; if (current === "practice") showAdvice("다음에 시작할 때부터 바뀌어요", "neutral"); };
 $("facingSel").onchange = async (e) => { state.facing = e.target.value; if (current === "practice" && state.source === "camera") try { await startCamera($("cam"), state.facing, CONFIG); } catch (x) { showCamError(x); } };
 const num = (id, f) => ($(id).onchange = (e) => { const v = parseInt(e.target.value, 10); if (v > 0) { f(v); session.attempts = rounds(); updateCounter(); } });
-num("attemptsIn", (v) => ["tackle", "sprawl", "react", "standup"].forEach((t) => (state.attempts[t] = v))); num("secsIn", (v) => (state.attempts.stance = state.attempts.step = v)); num("passStarsIn", (v) => (CONFIG.session.passStars = Math.min(3, v)));
+num("attemptsIn", (v) => ["drop", "tackle", "sprawl", "react", "standup"].forEach((t) => (state.attempts[t] = v))); num("secsIn", (v) => (state.attempts.stance = state.attempts.step = v)); num("passStarsIn", (v) => (CONFIG.session.passStars = Math.min(3, v)));
 
 // ───────────────────── 연습 시작 · 끝 ─────────────────────
 $("startBtn").onclick = () => startPractice("camera"); $("recordBtn").onclick = () => $("recordIn").click(); $("pickBtn").onclick = () => $("pickIn").click();
@@ -327,8 +335,8 @@ function showResult() {
   const act = state.type === "react" && st ? ["반응 시간", `평균 ${st.reactAvg}초 · 최고 ${st.reactBest}초`, "카메라가 늦게 잡는 만큼 실제보다 조금 길 수 있어요. 내 기록끼리 비교해요"] : state.type === "step" && st.cueN ? ["신호 성공", `${st.cueHit} / ${st.cueN}`, "신호가 나온 뒤 제대로 움직인 횟수"] : null; $("resultActCard").hidden = !act; if (act) { $("resultActTitle").textContent = act[0]; $("resultAct").textContent = act[1]; $("resultActSub").textContent = act[2]; }
   $("resultGood").textContent = s.good; $("resultFixCard").hidden = !s.fix; $("resultFix").textContent = s.fix || ""; $("resultHow").textContent = s.fixId ? A.corr[s.fixId].how : ""; $("resultStreak").textContent = s.best >= 2 ? `가장 길게 이어진 별 3개: ${s.best}번` : "";
   d.querySelector("button[value=again]").textContent = state.source === "file" ? "다시 분석" : "한 판 더";
-  d.returnValue = ""; d.onclose = () => { const v = d.returnValue; if (v === "home") goHome(); else if (v === "next") goNext(); else if (v === "compare") openCompare(session.results.reduce((a, r) => (r.stars < a.stars ? r : a)), false); else if (state.source === "file") startPractice("file", state.lastFile); else { newRound(); intro(); } };
-  renderFeedback(); const ok = saveRecord(); $("savedNote").className = "saved-note" + (ok ? "" : " off"); $("savedNote").textContent = ok ? `${state.cls} 선수 기록에 저장했어요` : "선수를 고르지 않아 저장하지 않았어요"; if (s.cleared && state.source !== "file") voice.say(`${T.badge}!`); d.showModal();
+  d.returnValue = ""; d.onclose = () => { const v = d.returnValue; if (v === "home") goHome(); else if (v === "course") { goHome(); show("course"); } else if (v === "next") goNext(); else if (v === "compare") openCompare(session.results.reduce((a, r) => (r.stars < a.stars ? r : a)), false); else if (state.source === "file") startPractice("file", state.lastFile); else { newRound(); intro(); } };
+  renderFeedback(); const cp = Course.result(state.type, s.passes, s.attempts, isSec(state.type) ? judge.count : session.count); $("resultCourse").hidden = !(cp || state.course); $("resultCourse").classList.toggle("ok", !!(cp && cp.now)); $("resultCourseT").textContent = cp ? cp.text : ""; const ok = saveRecord(); $("savedNote").className = "saved-note" + (ok ? "" : " off"); $("savedNote").textContent = ok ? `${state.cls} 선수 기록에 저장했어요` : "선수를 고르지 않아 저장하지 않았어요"; if (s.cleared && state.source !== "file") voice.say(`${T.badge}!`); d.showModal();
 }
 function renderFeedback() {
   R = buildReport(state.type, NAMES[state.type], session.results, A.checks, A.corr, isSec(state.type) ? "묶음" : "번", state.type === "react" ? judge.stats() : null); $("fbAi").hidden = $("fbT").hidden = !R; if (!R) return; state.fb = state.fb || {}; state.fb.ai = R.head;
@@ -593,10 +601,10 @@ function camHelpHtml(err) {
 
 
 // ───────────────────── 홈: 오늘의 과제 · 한마디 · 장면 넘김 ─────────────────────
-const TODAY = [["stance", "기본자세 30초 버티기", "허벅지가 뜨거워져도 고개는 들고"], ["step", "신호 스텝, 신호 모두 성공", "발은 모으지 않고 미끄러지듯"], ["tackle", "태클 10번 중 7번 별 3개", "‘하나’에 낮추고 ‘둘’에 깊이"], ["tackle", "태클 10번, 머리 들기 모두 통과", "눈은 앞 벽의 한 점에"], ["lockup", "허리 잡기 10번, 상체 세우고", "가슴이 닿을 만큼 가까이"], ["sprawl", "스프롤 10번, 바로 일어나기", "막고 나서가 진짜 시작"], ["react", "반응 시간 0.1초 줄이기", "지난번 내 기록과 겨루기"], ["standup", "일어나기 8번, 상체 먼저", "가슴 → 발 → 위로"]];
+const TODAY = [["stance", "기본자세 30초 버티기", "허벅지가 뜨거워져도 고개는 들고"], ["step", "신호 스텝, 신호 모두 성공", "발은 모으지 않고 미끄러지듯"], ["drop", "레벨 낮추기 10번, 상체 세우고", "허리가 아니라 무릎으로"], ["tackle", "태클 10번 중 7번 별 3개", "‘하나’에 낮추고 ‘둘’에 깊이"], ["tackle", "태클 10번, 머리 들기 모두 통과", "눈은 앞 벽의 한 점에"], ["lockup", "허리 잡기 10번, 상체 세우고", "가슴이 닿을 만큼 가까이"], ["sprawl", "스프롤 10번, 바로 일어나기", "막고 나서가 진짜 시작"], ["react", "반응 시간 0.1초 줄이기", "지난번 내 기록과 겨루기"], ["standup", "일어나기 8번, 상체 먼저", "가슴 → 발 → 위로"]];
 let ti = new Date().getDate() % TODAY.length; const today = () => { if (!SKILLS[state.style].includes(TODAY[ti][0])) { ti = (ti + 1) % TODAY.length; return today(); } const [t, a, b] = TODAY[ti]; $("todayTitle").textContent = a; $("todayHow").textContent = b; $("todayGo").onclick = () => openSetup(t); }; $("todayNext").onclick = () => { ti = (ti + 1) % TODAY.length; today(); };
 function renderSide() {
-  const c = state.cls || records.classes[0] || "", G = CONFIG.challenge; $("sideCls").textContent = c ? clsName(c) : ""; if (!c) $("sideChallenge").innerHTML = `<p class="side-empty">선수를 고르고 연습하면 쌓여요.</p>`; else { const d = records.challenge(c, G.days); $("sideChallenge").innerHTML = GOALS.filter(([k]) => SKILLS[state.style].includes(k)).map(([k, n]) => `<div class="sc-row"><span>${n}</span><i><b style="width:${Math.min(100, (d[k] / G[k]) * 100)}%"></b></i><em>${d[k]}/${G[k]}</em></div>`).join(""); }
+  Course.band(); const c = state.cls || records.classes[0] || "", G = CONFIG.challenge; $("sideCls").textContent = c ? clsName(c) : ""; if (!c) $("sideChallenge").innerHTML = `<p class="side-empty">선수를 고르고 연습하면 쌓여요.</p>`; else { const d = records.challenge(c, G.days); $("sideChallenge").innerHTML = GOALS.filter(([k]) => SKILLS[state.style].includes(k)).map(([k, n]) => `<div class="sc-row"><span>${n}</span><i><b style="width:${Math.min(100, (d[k] / G[k]) * 100)}%"></b></i><em>${d[k]}/${G[k]}</em></div>`).join(""); }
   const L = [...records.db.records].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 4); $("sideRecent").innerHTML = L.map((r) => `<li><b>${esc(r.cls)}</b> ${NAMES[r.type]} ${r.pass}/${r.n}<small>${esc(r.at.slice(5, 16))}</small></li>`).join("") || `<li class="side-empty">아직 기록이 없어요</li>`;
 }
 const Q = ["매트에서 흘린 땀은 매트가 기억한다.", "넘어지는 법을 아는 사람이 다시 일어난다.", "가장 낮은 자세가 가장 강한 자세다.", "한 번 더. 딱 한 번만 더.", "짝을 지켜 주는 사람이 진짜 강한 사람이다."]; let qi = 0, si = 0;
@@ -628,4 +636,4 @@ function whistle() { try { const t = audioCtx.currentTime, o = audioCtx.createOs
 function thud() { try { const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.25); g.gain.setValueAtTime(0.8, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4); o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.42); } catch {} }
 
 // 시작 설정
-let st0 = "free"; try { st0 = localStorage.getItem("wrcoach.style") || "free"; } catch {} state.style = st0; renderClassSel(); setType("tackle"); setStyle(st0); today(); if (st0 === "greco") nextSlide(); all("[data-style-pick]").forEach((b) => b.addEventListener("click", () => { today(); renderSide(); nextSlide(); })); setLevel(state.level); applyTeacher(); updateVoiceBtn(); renderSide(); document.body.dataset.screen = document.documentElement.dataset.screen = "landing";
+let st0 = "free"; try { st0 = localStorage.getItem("wrcoach.style") || "free"; } catch {} state.style = st0; renderClassSel(); setType("tackle"); setStyle(st0); today(); if (st0 === "greco") nextSlide(); all("[data-style-pick]").forEach((b) => b.addEventListener("click", () => { today(); renderSide(); Course.render(); nextSlide(); })); setLevel(state.level); applyTeacher(); updateVoiceBtn(); renderSide(); document.body.dataset.screen = document.documentElement.dataset.screen = "landing";
