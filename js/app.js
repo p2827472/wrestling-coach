@@ -608,15 +608,19 @@ $("show").onclick = () => { nextSlide(); };
 (() => {
   const sp = $("splash"), v = $("cnV"); document.body.classList.add("splash-on");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, cv = $("cnFx"), g = cv.getContext("2d"); let W = 0, H = 0, tall = null, gone = false;
-  const pick = () => { const t = innerHeight > innerWidth; if (t === tall) return; tall = t; const n = t ? "media/cine-tall" : "media/cine"; v.poster = n + ".jpg"; if (!calm) { v.src = n + ".mp4"; v.play().catch(() => {}); } };
+const imgs = all("#cnStill img", sp);
+  const pick = () => { const t = innerHeight > innerWidth; if (t === tall) return; tall = t; const n = t ? "media/cine-tall" : "media/cine"; imgs.forEach((m, i) => (m.src = `${n}-${i}.jpg`)); if (!calm) { $("cnFilm").classList.remove("on"); v.src = n + ".mp4"; v.play().catch(() => {}); } };
   const size = () => { const r = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = innerWidth * r; H = cv.height = innerHeight * r; pick(); }; size(); addEventListener("resize", () => { if (!gone) size(); });
   sp.addEventListener("pointerdown", () => { if (!calm && v.paused) v.play().catch(() => {}); });
   const R = (a, b) => a + Math.random() * (b - a), COL = ["#ffd83b", "#ffb400", "#fff2b0", "#e23a2e", "#2f6bff"], bits = Array.from({ length: 70 }, () => ({ x: R(0, 1), y: R(-1, 1), s: R(5, 11), v: R(0.09, 0.2), p: R(0, 6), c: COL[(Math.random() * COL.length) | 0] }));
   // 영상 장면에 맞춰 글자와 꽃가루를 바꿈
-  const CUT = [0, 3.5, 7.0], words = all(".cn-l", sp); let scene = 2; const setScene = (n) => { if (n === scene) return; scene = n; words.forEach((w, i) => w.classList.toggle("on", i === n)); };
-  let last = performance.now(); const draw = (n) => { if (gone) return; const dt = Math.min(0.05, (n - last) / 1000), t = n / 1000, k = W / innerWidth; last = n; g.clearRect(0, 0, W, H); if (v.currentTime > 0) setScene(v.currentTime < CUT[1] ? 0 : v.currentTime < CUT[2] ? 1 : 2); if (scene === 0) { requestAnimationFrame(draw); return; } g.globalAlpha = 0.9;
+  const CUT = [0, 3.5, 7.0], words = all(".cn-l", sp); let scene = -1; const setScene = (n) => { if (n === scene) return; scene = n; words.forEach((w, i) => w.classList.toggle("on", i === n)); imgs.forEach((m, i) => m.classList.toggle("on", i === n)); };
+  // 영상이 실제로 돌면 영상 시각에, 막혀 있으면 시계에 맞춰 장면을 넘김
+  const t0 = performance.now(); let seen = 0, moved = -1e9; const tick = () => { if (gone) return; const now = performance.now(); if (v.currentTime !== seen) { seen = v.currentTime; moved = now; } const film = !calm && now - moved < 700 && v.readyState > 1; $("cnFilm").classList.toggle("on", film); const s = film ? seen : ((now - t0) / 1000) % 12; setScene(s < CUT[1] ? 0 : s < CUT[2] ? 1 : 2); setTimeout(tick, 100); };
+  let last = performance.now(); const draw = (n) => { if (gone) return; const dt = Math.min(0.05, (n - last) / 1000), t = n / 1000, k = W / innerWidth; last = n; g.clearRect(0, 0, W, H); if (scene === 0) { requestAnimationFrame(draw); return; } g.globalAlpha = 0.9;
     for (const b of bits) { b.y += b.v * dt; if (b.y > 1.05) { b.y = -0.05; b.x = R(0, 1); } const f = Math.abs(Math.cos(t * 4 + b.p)), s = b.s * k; g.save(); g.translate((b.x + Math.sin(t * 1.3 + b.p) * 0.014) * W, b.y * H); g.rotate(b.p + t); g.fillStyle = b.c; g.fillRect(-s / 2, (-s * f) / 2, s, Math.max(1, s * f) * 0.7); g.restore(); }
     requestAnimationFrame(draw); }; if (!calm) requestAnimationFrame(draw);
+  tick();
   const end = (then) => { if (gone) return; gone = true; sp.classList.add("out"); document.body.classList.remove("splash-on"); setTimeout(() => sp.remove(), 450); if (then) then(); };
   $("splashGo").onclick = () => { unlockAudio(); whistle(); end(() => $("quickDlg").showModal()); }; $("splashHome").onclick = () => { unlockAudio(); end(); };
 })();

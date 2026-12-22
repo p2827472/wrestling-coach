@@ -167,3 +167,6 @@ body[data-screen="landing"] #landing > .sec[data-sec="tool"] .pick-sub, .why-tit
 .cine .cn-l.on span { animation: cnUp .5s .1s both !important; } .cine .cn-l.on b { animation: cnUp .55s .35s both !important; } .cine .cn-l.on b.gold { animation: cnPop .6s .35s cubic-bezier(.2,1.5,.4,1) both !important; transform-origin: 0 100%; }
 @media (prefers-reduced-motion: reduce) { .cine .cn-l.on span, .cine .cn-l.on b { animation: none !important; } }
 @media (orientation: landscape) { .cn-scene video { object-position: 82% 0; } }
+.cn-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 82% 0; opacity: 0; transition: opacity .6s; } .cn-still img.on { opacity: 1; animation: cnPush 5.5s linear both; transform-origin: 72% 30%; }
+@media (orientation: portrait) { .cn-still img { object-position: 50% 0; } .cn-still img.on { transform-origin: 50% 25%; } }
+.cn-film { opacity: 0; } .cn-film.on { opacity: 1; }
