@@ -71,6 +71,33 @@ export const list = () => STEPS.filter((s) => !s.s || s.s === O.style()).sort((a
 const isMat = (s) => s.who !== "solo", solo = () => list().filter((s) => !isMat(s)), mat = () => list().filter(isMat);
 // 판정 단계는 ‘한 판의 70% 이상을 별 3개’로 통과. 예전 기록도 인정
 const NEED = 0.7, MIN = { stance: 5, step: 5 };
+const ahead = (d, n) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x; };
+// ── 다시 해 보기 시험: 배운 다음 날부터, 시범과 조언 없이 다섯 번. 잘 기억하면 일주일 뒤에 한 번 더
+export const RV = 5;
+function due() { const m = mine(), L = m.last || {}, V = m.rv || {}, now = day(); return solo().filter((s) => s.t && L[s.t] && L[s.t].d < now && (!V[s.t] || V[s.t].d < L[s.t].d || (V[s.t].ok && ahead(V[s.t].d, 7) <= new Date()))).filter((s) => !V[s.t] || V[s.t].d < now).sort((a, b) => (L[a.t].d < L[b.t].d ? 1 : -1))[0] || null; }
+export function review(t, pass, n) {
+  const m = mine(), was = m.last && m.last[t] ? m.last[t].r : null, now = n ? Math.round((pass / n) * 100) : 0, ok = n >= RV && now >= NEED * 100; if (n < 3) return { ok: false, text: "세 번 이상 해야 시험 결과를 남겨요" };
+  m.rv = m.rv || {}; m.rv[t] = { d: day(), ok, now, was }; m.rvs = [...(m.rvs || []), { t, d: day(), was, now, ok }].slice(-60); keep();
+  return { ok, now: ok, text: `다시 해 보기: ${was != null ? `지난번 ${was}% → ` : ""}오늘 ${now}%. ${ok ? "몸이 기억하고 있어요! 일주일 뒤에 한 번 더 확인해요" : "괜찮아요, 아직 익히는 중이에요. 시범을 보고 다시 연습해요"}` };
+}
+// ── 지도자 확인: 카메라가 볼 수 없는 것은 지도자의 눈으로
+const LV = [, ["배우는 중", "배"], ["더 반복", "반"], ["실전에서 써요", "실"]];
+const lvOf = (id) => ((mine().lv || {})[id] || {}).v || 0;
+export const dump = () => db;
+export function take(x) { // 받은 것에서 아직 없는 것만 더함
+  if (!x || typeof x !== "object") return; const D = (v) => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v), N = (v) => clampN(v, 0, 100), J = (t) => Object.hasOwn(O.names, t);
+  for (const [w, m] of Object.entries(x).slice(0, 200)) { if (w === "__proto__" || !m || typeof m !== "object") continue; const q = (db[w.slice(0, 20)] = db[w.slice(0, 20)] || { done: {}, chk: {}, best: {} }); for (const s of STEPS) { const i = s.id; if (D(m.done?.[i]) && !q.done[i]) q.done[i] = m.done[i]; if (Array.isArray(m.chk?.[i]) && !q.chk[i]) q.chk[i] = m.chk[i].slice(0, 6).map(Boolean); if (m.best?.[i] > (q.best[i] || 0)) q.best[i] = N(m.best[i]); const l = m.lv?.[i]; if (l && [1, 2, 3].includes(l.v) && D(l.d) && !(q.lv?.[i]?.d >= l.d)) (q.lv = q.lv || {})[i] = { v: l.v, d: l.d }; }
+    for (const [t, l] of Object.entries(m.last || {})) if (J(t) && l && D(l.d) && !(q.last?.[t]?.d >= l.d)) (q.last = q.last || {})[t] = { d: l.d, r: N(l.r) };
+    for (const l of Array.isArray(m.rvs) ? m.rvs.slice(-60) : []) if (l && J(l.t) && D(l.d) && !(q.rvs || []).some((z) => z.t === l.t && z.d === l.d)) { const r = { t: l.t, d: l.d, was: l.was == null ? null : N(l.was), now: N(l.now), ok: !!l.ok }; (q.rvs = q.rvs || []).push(r); if (!(q.rv?.[l.t]?.d >= l.d)) (q.rv = q.rv || {})[l.t] = r; } if (q.rvs) q.rvs.sort((a, b) => (a.d < b.d ? -1 : 1)); }
+  keep();
+}
+export const forget = (n) => { delete db[n]; keep(); delete plans[n]; savePlans(); };
+export const openStep = (id) => { open = id; render(); const c = $("st-" + id); if (c) c.scrollIntoView({ block: "start" }); };
+// 기록 화면과 보고서: 시험과 지도자 확인
+export function growth(w) {
+  const m = db[w || "_"] || {}, V = (m.rvs || []).slice(-6).reverse(), L = STEPS.filter((s) => m.lv && m.lv[s.id]);
+  return (V.length ? `<h3>다시 해 보기 시험</h3><ul class="gr-list">${V.map((x) => `<li><b>${esc(O.names[x.t])}</b><span>${x.was != null ? x.was + "% → " : ""}${x.now}%</span><em class="${x.ok ? "ok" : ""}">${x.ok ? "기억해요" : "익히는 중"}</em><small>${esc(x.d.slice(5))}</small></li>`).join("")}</ul>` : "") + (L.length ? `<h3>지도자 확인</h3><ul class="gr-list">${L.map((s) => `<li><b>${esc(s.n)}</b><em class="lv${m.lv[s.id].v}">${LV[m.lv[s.id].v][0]}</em><small>${esc(m.lv[s.id].d.slice(5))}</small></li>`).join("")}</ul>` : "");
+}
 const passed = (s) => { const m = mine(); if (m.done[s.id]) return true; if (!s.t || !O.who()) return false; const r = O.history(O.who()).find((x) => x.type === s.t && x.n >= (MIN[s.t] || 5) && x.pass / x.n >= NEED); if (r) { m.done[s.id] = r.at.slice(0, 10); keep(); } return !!r; };
 const next = () => solo().find((s) => !passed(s)) || null, nextMat = () => mat().find((s) => !passed(s)) || null; // 혼자 할 때는 혼자 할 수 있는 것만 권함
 const day = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
@@ -78,7 +105,7 @@ export function init(o) { O = o; }
 // 연습 한 판이 끝났을 때: 이 단계를 통과했는지
 export function result(t, pass, n) {
   tick1("go", t); const s = list().find((x) => x.t === t); if (!s) return null; const m = mine(), was = passed(s), rate = n ? pass / n : 0, i = solo().indexOf(s) + 1; m.best[s.id] = Math.max(m.best[s.id] || 0, Math.round(rate * 100));
-  const ok = n >= (MIN[t] || 5) && rate >= NEED; if (ok && !was) m.done[s.id] = day(); keep(); const nx = next();
+  if (n >= 3) (m.last = m.last || {})[t] = { d: day(), r: Math.round(rate * 100) }; const ok = n >= (MIN[t] || 5) && rate >= NEED; if (ok && !was) m.done[s.id] = day(); keep(); const nx = next();
   return { now: ok && !was, ok: ok || was, text: ok && !was ? `혼자 훈련 ${i}단계 통과!${nx ? ` 다음은 ‘${nx.n}’` : " 혼자 하는 단계를 모두 마쳤어요"}` : was ? `혼자 훈련 ${i}단계는 이미 통과했어요` : `혼자 훈련 ${i}단계: 별 3개가 70% 이상이면 통과 (지금 ${Math.round(rate * 100)}%)` };
 }
 // 홈의 띠
@@ -94,25 +121,29 @@ export function render() {
   $("crHead").innerHTML = `<div class="cr-prog"><b>${d}<small> / ${L.length}단계 · 매트에서 ${M.filter(passed).length} / ${M.length}</small></b><div class="cb-bar">${bar(L, nx)}</div></div>`;
   if (open === null) open = nx ? nx.id : "";
   $("crList").innerHTML = `<h2 class="cr-group">혼자 하는 훈련<small>카메라와 소리로 연습해요</small></h2>` + L.map((s, i) => card(s, i, nx, m)).join("") + `<h2 class="cr-group mat">매트에서 지도자와<small>짝과 몸이 닿는 기술이에요. 지도자가 있을 때만 해요</small></h2>` + M.map((s, i) => card(s, i, nm, m)).join(""); $("crList").querySelectorAll("[data-fig]").forEach((b) => O.demo(b, b.dataset.fig, { label: b.dataset.label + " 시범 그림" }));
+  const rv = due(); $("crRv").hidden = !rv; if (rv) $("crRv").innerHTML = `<small>다시 해 보기 시험</small><b>‘${esc(rv.n)}’, 몸이 기억할까요?</b><p>시범과 조언 없이 ${rv.t === "stance" || rv.t === "step" ? "15초" : RV + "번"}만 해 봐요. 지난번 ${m.last[rv.t].r}%</p><button class="btn primary" data-rv="${rv.t}">시험 보기</button>`;
   const pl = plan(); $("crTodayT").textContent = pl ? "선생님이 정한 오늘 훈련" : "오늘 훈련"; $("plOpen").textContent = pl ? "훈련 고치기" : "선생님이 정하기"; $("crMemo").hidden = !(pl && pl.memo); $("crMemo").textContent = pl ? pl.memo : ""; $("crToday").innerHTML = pl ? planHtml(pl) : today(nx).map(([a, b, c, act], i) => `<li><i>${i + 1}</i><span><b>${esc(a)}</b><small>${esc(b)}</small></span><em>${c}</em>${act ? `<button class="btn small${i ? "" : " primary"}" ${act}>${i ? "열기" : "시작"}</button>` : ""}</li>`).join("");
 }
 function card(s, i, nx, m) {
   const on = open === s.id, ok = passed(s), [wn, wc] = WHO[s.who], best = m.best[s.id], ck = m.chk[s.id] || [];
-  return `<article class="cr-step${ok ? " ok" : ""}${s === nx ? " now" : ""}${on ? " open" : ""}" id="st-${s.id}"><button class="cr-top" data-open="${s.id}" aria-expanded="${on}"><i>${ok ? "✓" : i + 1}</i><span><b>${esc(s.n)}</b><small>${esc(s.e)}</small></span><em class="w-${wc}">${wn}</em></button>` + (on ? `<div class="cr-body">
+  return `<article class="cr-step${ok ? " ok" : ""}${s === nx ? " now" : ""}${on ? " open" : ""}" id="st-${s.id}"><button class="cr-top" data-open="${s.id}" aria-expanded="${on}"><i>${ok ? "✓" : i + 1}</i><span><b>${esc(s.n)}</b><small>${esc(s.e)}</small>${lvOf(s.id) ? `<q class="lv${lvOf(s.id)}">지도자: ${LV[lvOf(s.id)][0]}</q>` : ""}</span><em class="w-${wc}">${wn}</em></button>` + (on ? `<div class="cr-body">
     ${DEMOS[s.t || s.film] ? `<div class="fig big" data-fig="${s.t || s.film}" data-label="${esc(s.n)}"></div>` : ""}<p class="cr-why">${esc(s.why)}</p>
     ${s.who === "coach" ? `<p class="safe-note">⚠️ 지도자가 바로 옆에 있을 때만 해요. 혼자 또는 친구끼리 하지 않아요.</p>` : s.who === "pair" ? `<p class="safe-note">⚠️ 지도자에게 먼저 배운 뒤, 지도자가 보는 데서 짝과 해요.</p>` : ""}
     ${s.how ? `<h3>이렇게 해요</h3><ol class="cr-how">${s.how.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : ""}
     <div class="cr-two"><div><h3>얼마나</h3><p>${esc(s.amt)}</p></div><div><h3>자주 하는 실수</h3><ul>${s.bad.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></div>
     ${s.t ? `<h3>통과하려면</h3><p>한 판에서 <b>열 번 중 일곱 번</b> 별 3개${best ? ` <span class="muted">(지금까지 최고 ${best}%)</span>` : ""}</p><div class="row"><button class="btn primary big" data-go="${s.t}">📷 연습하고 자세 확인하기</button></div>`
       : `<h3>통과하려면</h3><div class="cr-chk">${s.ok.map((x, k) => `<label><input type="checkbox" data-chk="${s.id}" data-k="${k}"${ck[k] ? " checked" : ""}> <span>${esc(x)}</span></label>`).join("")}</div><div class="row">${s.play ? `<button class="btn primary big" data-play="${s.play}">▶ 따라 하기 시작</button>` : ""}${s.tech ? `<button class="btn${s.play ? "" : " primary"}" data-ask="${esc(s.tech)}">🎬 내 영상으로 확인</button>` : ""}</div>`}
+    ${s.play ? "" : `<div class="cr-lv"><h3>지도자 확인</h3><div class="seg" role="group" aria-label="지도자 확인">${[1, 2, 3].map((k) => `<button type="button" data-lv="${k}" data-id="${s.id}" class="${lvOf(s.id) === k ? "on" : ""}" aria-pressed="${lvOf(s.id) === k}">${LV[k][0]}</button>`).join("")}</div><p class="muted">선수가 하는 것을 직접 보고 지도자가 눌러요. 다시 누르면 지워져요.</p></div>`}
     ${ok ? `<p class="saved-note">${esc(m.done[s.id])}에 통과했어요</p>` : ""}</div>` : "") + `</article>`;
 }
 // 오늘 훈련: 준비운동 → 복습 → 오늘 배울 것 → 이어 하기 → 정리
 function today(nx) {
   const L = solo(), nm = nextMat(), old = L.filter((s) => passed(s) && s.t), m = mine(), rev = old.sort((a, b) => (m.done[a.id] < m.done[b.id] ? -1 : 1))[new Date().getDate() % Math.max(1, old.length)], out = [["준비운동", "몸을 데우고 목과 어깨까지", "8분", 'data-play="warm"']];
-  if (rev && rev !== nx) out.push([`복습: ${rev.n}`, "지난번보다 하나라도 더", "5분", `data-go="${rev.t}"`]);
+  const fm = O.fromMatch(); if (fm) out.push([`경기에서 찾은 것: ${fm.n}`, "경기 돌아보기에서 정했어요", "10분", `data-${fm.k}="${fm.v}"`]);
+  const ag = list().find((s) => lvOf(s.id) === 2); if (ag) out.push([`더 반복: ${ag.n}`, "지도자가 더 해 보라고 했어요", "10분", ag.t ? `data-go="${ag.t}"` : `data-open="${ag.id}"`]);
+  if (rev && rev !== nx && rev !== ag && rev !== due()) out.push([`복습: ${rev.n}`, "지난번보다 하나라도 더", "5분", `data-go="${rev.t}"`]);
   if (nx && nx.id !== "warm") out.push([`오늘 배울 것: ${nx.n}`, nx.amt, "15분", nx.t ? `data-go="${nx.t}"` : `data-open="${nx.id}"`]); else if (nx) { const s = L.find((x) => x.t === "stance"); out.push([`오늘 배울 것: ${s.n}`, s.amt, "15분", 'data-go="stance"']); }
-  if (nm) out.push([`지도자가 있다면: ${nm.n}`, "매트에서 짝과 함께", "10분", `data-open="${nm.id}"`]); out.push(["이어 하기", "소리에 맞춰 혼자서", "2분", 'data-play="chain"'], [`체력: ${O.fitName(O.fitNext())}`, "소리로 이끌어 줘요", `${O.fitMin(O.fitNext())}분`, `data-fit="${O.fitNext()}"`], ["정리운동", "숨을 고르고 천천히 늘리기", "4분", 'data-play="cool"']); return out;
+  if (nm && nm !== ag) out.push([`지도자가 있다면: ${nm.n}`, "매트에서 짝과 함께", "10분", `data-open="${nm.id}"`]); out.push(["이어 하기", "소리에 맞춰 혼자서", "2분", 'data-play="chain"'], [`체력: ${O.fitName(O.fitNext())}`, "소리로 이끌어 줘요", `${O.fitMin(O.fitNext())}분`, `data-fit="${O.fitNext()}"`], ["정리운동", "숨을 고르고 천천히 늘리기", "4분", 'data-play="cool"']); return out;
 }
 // ── 선생님이 정하는 훈련 ── 선수마다 하나, 없으면 모두에게 정한 것. k: play 따라 하기 / fit 체력 / go 판정 기술 / mat 매트 기술 / coach 내 영상 / own 직접 쓴 것
 const JUDGED = () => list().filter((s) => s.t), MAXI = 10;
@@ -169,12 +200,14 @@ function draw() {
   const x = P.L[P.i], ch = P.id === "chain" && x[0] === "이어 하기", nx = P.L[P.i + 1]; $("gdName").textContent = `${P.name} ${P.i + 1}/${P.L.length}`; $("gdNow").textContent = ch ? P.word || "준비…" : x[0]; $("gdHow").textContent = ch ? "소리에 맞춰 바로 움직이고 기본자세로 돌아와요" : x[1]; $("gdSec").textContent = P.left; $("gdRing").style.setProperty("--p", P.left / x[2]); $("gdDlg").classList.toggle("rest", x[0] === "쉬기"); $("gdNext").textContent = nx ? `다음: ${nx[0]}` : "마지막이에요"; $("gdGo").textContent = P.on ? "⏸ 멈춤" : "▶ 계속";
 }
 function finish() { const id = P.id, n = P.name, m = mine(), s = STEPS.find((x) => x.play === id); clearInterval(P.tm); P.fin = true; P.on = false; O.beep(1100, 0.25); O.say(`${n} 끝! 수고했어요`); $("gdNow").textContent = `${n} 끝!`; $("gdHow").textContent = "물을 조금 마시고 숨을 골라요. 아픈 곳이 있으면 지도자에게 말해요."; $("gdSec").textContent = "✓"; $("gdNext").textContent = ""; $("gdGo").textContent = "닫기"; if (P.onfin) P.onfin(); else tick1("play", id); if (s) { (m.chk[s.id] = m.chk[s.id] || [])[0] = true; check(s, m); } }
-function check(s, m) { const ok = s.ok.every((_, k) => (m.chk[s.id] || [])[k]); if (ok && !m.done[s.id]) { m.done[s.id] = day(); O.say(`${s.n} 통과!`); } else if (!ok) delete m.done[s.id]; keep(); return ok; }
+function check(s, m) { const ok = s.ok.every((_, k) => (m.chk[s.id] || [])[k]) || (isMat(s) && lvOf(s.id) === 3); if (ok && !m.done[s.id]) { m.done[s.id] = day(); O.say(`${s.n} 통과!`); } else if (!ok) delete m.done[s.id]; keep(); return ok; }
 export function quiet() { if (!P) return; clearInterval(P.tm); P = null; O.awake(false); const d = $("gdDlg"); if (d.open) d.close(); }
 
 document.addEventListener("click", (e) => {
   const q = (a) => e.target.closest(`#courseScr [${a}], #crBand [${a}]`); let b;
   if ((b = q("data-open"))) { const id = b.dataset.open, same = open === id && b.classList.contains("cr-top"); open = same ? "" : id; render(); const c = $("st-" + id); if (c && !same) c.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
+  if ((b = q("data-rv"))) return O.review(b.dataset.rv, b.dataset.rv === "stance" || b.dataset.rv === "step" ? 15 : RV);
+  if ((b = q("data-lv"))) { const m = mine(), id = b.dataset.id, v = +b.dataset.lv, s = STEPS.find((x) => x.id === id); m.lv = m.lv || {}; if (lvOf(id) === v) delete m.lv[id]; else m.lv[id] = { v, d: day() }; if (s.ok) check(s, m); keep(); render(); return; }
   if ((b = q("data-tick"))) { const p = plan(), c = doneOf(), i = +b.dataset.tick, x = p.items[i]; c[i] = (c[i] || 0) >= x.s ? 0 : (c[i] || 0) + 1; keep(); render(); return; } if ((b = q("data-fit"))) return O.fit(b.dataset.fit); if ((b = q("data-go"))) return O.go(b.dataset.go, +b.dataset.c || 0); if ((b = q("data-play"))) return play(b.dataset.play); if ((b = q("data-ask"))) return O.coach(b.dataset.ask);
 });
 $("crList").addEventListener("change", (e) => { const b = e.target.closest("[data-chk]"); if (!b) return; const m = mine(), id = b.dataset.chk, s = STEPS.find((x) => x.id === id); (m.chk[id] = m.chk[id] || [])[+b.dataset.k] = b.checked; const ok = check(s, m); if (ok) { const nx = next(); open = nx ? nx.id : ""; render(); if (nx) $("st-" + nx.id).scrollIntoView({ block: "center", behavior: "smooth" }); } else if (s === undefined || $("st-" + id).classList.contains("ok")) render(); });
