@@ -154,3 +154,16 @@ body[data-screen="landing"] #landing > .sec[data-sec="tool"] .pick-sub, .why-tit
 @media (orientation: portrait) { .cn-a video { object-position: 71% 50%; } .cn-b video { object-position: 91% 50%; } }
 .cn-scene video { object-position: 82% 40%; animation: none !important; }
 @media (orientation: portrait) { .cn-scene { bottom: 0; } .cn-scene video { object-position: 50% 0; } .cn-shade { background: linear-gradient(0deg, #050a24 22%, rgba(5,10,36,.7) 36%, rgba(5,10,36,0) 52%) !important; } }
+
+/* 기술끼리 이어 가기 */
+.skill-bar { position: sticky; top: 63px; z-index: 20; display: flex; gap: 8px; overflow-x: auto; padding: 10px 0; margin: -12px 0 20px; background: #fff; scrollbar-width: none; } .skill-bar::-webkit-scrollbar { display: none; }
+.skill-bar button { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px 0 10px; border: 0; border-radius: 12px; background: #eef2fa; color: #1b2440; font: inherit; font-weight: 700; cursor: pointer; }
+.skill-bar button i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: var(--navy-dk); font-style: normal; font-size: .85rem; font-weight: 900; }
+.skill-bar button.on { background: var(--navy-dk); color: #fff; } .skill-bar button.on i { background: #ffd83b; }
+.setup-next { width: 100%; margin: 8px 0 90px; background: #eef2fa; color: var(--navy-dk); font-weight: 900; border: 0; }
+.bar .next-skill { background: var(--flame); color: #fff; font-weight: 900; border: 0; }
+#resultCard .row.end { flex-wrap: wrap; } #resultNext { flex: 1 1 100%; order: -1; min-height: 56px; font-size: 1.1rem; }
+.cine .cn-l { visibility: hidden; } .cine .cn-l.on { visibility: visible; } .cine .cn-l span, .cine .cn-l b { opacity: 1; animation: none; }
+.cine .cn-l.on span { animation: cnUp .5s .1s both !important; } .cine .cn-l.on b { animation: cnUp .55s .35s both !important; } .cine .cn-l.on b.gold { animation: cnPop .6s .35s cubic-bezier(.2,1.5,.4,1) both !important; transform-origin: 0 100%; }
+@media (prefers-reduced-motion: reduce) { .cine .cn-l.on span, .cine .cn-l.on b { animation: none !important; } }
+@media (orientation: landscape) { .cn-scene video { object-position: 82% 0; } }
