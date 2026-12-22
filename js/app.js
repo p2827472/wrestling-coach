@@ -20,11 +20,13 @@ import { buildReport, praises, asText } from "./report.js";
 import * as Claude from "./claude.js";
 import { VIDEOS, LINKS } from "./videos.js";
 import { TECHS } from "./techs.js";
+import { LEGENDS } from "./legends.js";
 import { stopMirror } from "./tools.js";
 import * as Referee from "./referee.js";
 import * as Club from "./club.js";
 import * as Course from "./course.js";
 import * as Coach from "./coach.js";
+import * as Fit from "./fit.js";
 
 const $ = (id) => document.getElementById(id), all = (q, r = document) => [...r.querySelectorAll(q)];
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -51,7 +53,7 @@ const PTS = {
   standup: [["파테르 일어나기", "0", "굴리기로 2점씩 잃는 것을 막아요"], ["역전", "1", "밑에서 빠져나와 위를 차지하면 1점"]],
 };
 let A = ACTS.tackle, judge = A.judge;
-const info = (t = state.type) => CONFIG[t], rounds = () => (isSec(state.type) ? Math.ceil(state.attempts[state.type] / CONFIG.stance.blockSeconds) : state.attempts[state.type]);
+const info = (t = state.type) => CONFIG[t], rounds = () => (isSec(state.type) ? Math.ceil((state.need || state.attempts[state.type]) / CONFIG.stance.blockSeconds) : state.need || state.attempts[state.type]);
 const smoother = new Smoother(CONFIG.pose.smoothFrames), clip = new ClipBuffer(), voice = new Voice(CONFIG.feedback.voiceDefault), records = new Records();
 let session = new Session(CONFIG, 10), claudeCfg = Claude.load();
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -59,21 +61,22 @@ const segWire = (id, fn) => $(id).addEventListener("click", (e) => { const b = e
 const segSet = (id, v) => all("button", $(id)).forEach((x) => x.classList.toggle("on", (x.dataset.v ?? x.dataset.t ?? x.dataset.level) === v));
 
 // ───────────────────── 화면 이동 ─────────────────────
-const SCREENS = { landing: "landing", home: "home", practice: "practice", compare: "compareScr", learn: "learnScr", rules: "rulesScr", tools: "toolsScr", records: "recordsScr", club: "clubScr", course: "courseScr", coach: "coachScr" };
+const SCREENS = { landing: "landing", home: "home", practice: "practice", compare: "compareScr", learn: "learnScr", rules: "rulesScr", tools: "toolsScr", records: "recordsScr", club: "clubScr", course: "courseScr", coach: "coachScr", fit: "fitScr" };
 let current = "landing", navPop = false, navDepth = 0;
 function show(name) {
   if (!navPop && name !== current) { try { history.pushState({ s: name }, ""); navDepth++; } catch {} }
   for (const [k, id] of Object.entries(SCREENS)) $(id).hidden = k !== name;
   if (current === "tools" && name !== "tools") stopMirror(); if (current === "compare" && name !== "compare") cmpStop();
-  $("siteNav").hidden = name === "practice" || name === "compare"; $("backFab").hidden = name === "landing"; $("tabBar").hidden = name === "practice" || name === "compare"; { const on = { landing: "landing", course: "course", home: "course", coach: "coach", records: "records" }[name]; all("[data-nav]").forEach((b) => (b.closest("#tabBar, .nav-links") ? (b.dataset.nav === on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")) : 0)); }
+  $("siteNav").hidden = name === "practice" || name === "compare"; $("backFab").hidden = name === "landing"; $("tabBar").hidden = name === "practice" || name === "compare"; { const on = { landing: "landing", course: "course", home: "course", fit: "course", coach: "coach", records: "records" }[name]; all("[data-nav]").forEach((b) => (b.closest("#tabBar, .nav-links") ? (b.dataset.nav === on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")) : 0)); }
   current = name; document.body.dataset.screen = document.documentElement.dataset.screen = name;
-  if (name === "landing") renderSide(); if (name === "records") renderRecords(); if (name === "learn") renderLearn(); if (name === "course") Course.render(); if (current !== "course") Course.quiet(); if (name === "coach") Coach.open(); else Coach.stop(); if (name !== "practice") window.scrollTo(0, 0);
+  if (name === "landing") renderSide(); if (name === "records") renderRecords(); if (name === "learn") renderLearn(); if (name === "course") Course.render(); if (name === "fit") Fit.render(); Course.quiet(); if (name === "coach") Coach.open(); else Coach.stop(); if (name !== "practice") window.scrollTo(0, 0);
 }
 const leavePractice = () => { if (current === "practice") goHome(); };
 try { history.replaceState({ s: "landing" }, ""); } catch {}
 window.addEventListener("popstate", (e) => { const to = (e.state && e.state.s) || "landing"; navDepth = Math.max(0, navDepth - 1); navPop = true; try { all("dialog[open]").forEach((d) => { d.onclose = null; d.close(); }); leavePractice(); if (to === "practice" || to === "compare") show("home"); else show(to); } finally { navPop = false; } });
 document.addEventListener("click", (e) => {
   const n = e.target.closest("[data-nav]"); if (n) { show(n.dataset.nav); return; }
+  if (e.target.closest("[data-legends]")) { show("learn"); $("legendP").scrollIntoView({ block: "start" }); return; }
   const cb = e.target.closest("[data-club]"); if (cb) { show("club"); segSet("clTabs", cb.dataset.club); Club.open(); Club.tab(cb.dataset.club); return; }
   const co = e.target.closest("[data-coach]"); if (co) { show("coach"); Coach.pick(co.dataset.coach); return; }
   const t = e.target.closest("[data-tool]"); if (t) { show("tools"); pickTool(t.dataset.tool); return; }
@@ -83,8 +86,9 @@ const pickTool = (t) => { segSet("toolTabs", t); $("toolMirror").hidden = t !== 
 Referee.setConfig(() => claudeCfg); Club.init({ players: () => records.classes, history: (n) => records.of(n), names: NAMES, go: (t) => { setType(t); show("home"); } }); segWire("clTabs", (t) => Club.tab(t));
 segWire("toolTabs", pickTool);
 $("navHome").onclick = $("fabHome").onclick = () => show("landing"); $("fabBack").onclick = () => (navDepth > 0 ? history.back() : show("landing"));
-Course.init({ who: () => state.cls, style: () => state.style, players: () => records.classes, setWho: (n) => { state.cls = n; remember(); renderClassSel(); }, addPlayer, history: (n) => records.of(n), go: (t) => { state.course = true; openSetup(t); }, coach: (n) => { show("coach"); Coach.pick(n); }, demo, names: NAMES, say: (x) => voice.say(x, true), beep: (f, d) => beep(f, d), awake: keepAwake });
-Coach.init({ who: () => state.cls, style: () => state.style, cfg: () => claudeCfg, judge: (t, f) => { setType(t); renderClassSel(); show("home"); startPractice("file", f); }, points: (t) => ACTS[t].checks.map((c) => ({ name: c.name, how: ACTS[t].corr[c.id].how, drill: ACTS[t].corr[c.id].drill })), view: (t) => [info(t).view, info(t).cameraDistance], skills: () => SKILLS[state.style], names: NAMES });
+Course.init({ who: () => state.cls, style: () => state.style, players: () => records.classes, setWho: (n) => { state.cls = n; remember(); renderClassSel(); }, addPlayer, history: (n) => records.of(n), go: (t, c) => { state.course = true; openSetup(t); state.need = c || 0; }, fit: (id) => { show("fit"); Fit.openKind(id); $("ft-" + id).scrollIntoView({ block: "center" }); }, fits: Fit.names, fitName: Fit.label, fitMin: Fit.minutes, fitNext: () => Fit.suggest().id, coach: (n) => { show("coach"); Coach.pick(n); }, demo, names: NAMES, say: (x) => voice.say(x, true), beep: (f, d) => beep(f, d), awake: keepAwake });
+Fit.init({ who: () => state.cls, players: () => records.classes, setWho: (n) => { state.cls = n; remember(); renderClassSel(); }, done: Course.tick1 }); Course.planUI();
+Coach.init({ done: Course.tick1, who: () => state.cls, style: () => state.style, cfg: () => claudeCfg, judge: (t, f) => { setType(t); renderClassSel(); show("home"); startPractice("file", f); }, points: (t) => ACTS[t].checks.map((c) => ({ name: c.name, how: ACTS[t].corr[c.id].how, drill: ACTS[t].corr[c.id].drill })), view: (t) => [info(t).view, info(t).cameraDistance], skills: () => SKILLS[state.style], names: NAMES });
 $("quickCourse").onclick = () => { $("quickDlg").close(); show("course"); };
 const openQuick = () => { Course.quick(); $("quickDlg").showModal(); $("quickDlg").querySelector(".dlg").scrollTop = 0; }; $("quickStart").onclick = openQuick; $("quickClose").onclick = () => $("quickDlg").close(); $("quickDlg").addEventListener("click", (e) => { if (e.target.id === "quickDlg") $("quickDlg").close(); });
 $("openCredits").onclick = () => $("creditsDlg").showModal();
@@ -104,6 +108,9 @@ const SCORE = (p) => `<span class="pt">${p}</span>`;
 function renderTech(k) {
   $("techs").innerHTML = TECHS.filter((t) => (k === "all" || t.k === k) && (state.style !== "greco" || t.s !== "자유형")).map((t) => `<details class="tech"><summary><b>${esc(t.n)}</b><span>${SCORE(t.p)}<small>${t.s}</small></span></summary><p>${esc(t.w)}</p><ol>${t.h.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><p class="muted"><b>점수:</b> ${esc(t.pw)}</p><p class="muted"><b>막는 법:</b> ${esc(t.d)}</p></details>`).join("");
 }
+const legHtml = (l) => `<details class="leg"><summary><span><small>${esc(l.c)} · ${l.s === "greco" ? "그레코로만형" : "자유형"}</small><b>${esc(l.n)}</b><em>${esc(l.m)}</em></span></summary><p class="leg-r">${esc(l.r)}</p><p>${esc(l.w)}</p><h4>배울 점</h4><ol>${l.k.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>${l.safe ? `<p class="safe-note">⚠️ 들거나 던지거나 목을 감는 동작은 보기만 해요. 지도자가 직접 가르칠 때만 해요.</p>` : ""}<p class="leg-t"><small>오늘 하나만 따라 하기</small>${esc(l.t)}</p><div class="row">${l.fit ? `<button class="btn primary" data-legfit="${l.fit}">체력 훈련 하러 가기 →</button>` : l.go && SKILLS[l.s].includes(l.go) ? `<button class="btn primary" data-leg="${l.go}" data-ls="${l.s}">${esc(l.gw || NAMES[l.go])} 연습하기 →</button>` : ""}<a class="btn small" href="${l.u}" target="_blank" rel="noopener">자료: ${esc(l.ul)} ↗</a></div></details>`;
+$("legends").innerHTML = LEGENDS.map(legHtml).join("");
+$("legends").onclick = (e) => { const b = e.target.closest("[data-leg]"), f = e.target.closest("[data-legfit]"); if (b) { if (state.style !== b.dataset.ls) setStyle(b.dataset.ls); state.course = false; openSetup(b.dataset.leg); } else if (f) { show("fit"); Fit.openKind(f.dataset.legfit); } };
 let techK = "all"; segWire("techTabs", (k) => renderTech((techK = k)));
 
 // ───────────────────── 준비 화면 ─────────────────────
@@ -132,7 +139,7 @@ function goNext() { // 카메라로 하던 중이면 카메라를 켠 채 바로
 }
 $("nextSkill").onclick = goNext;
 function setType(t) {
-  state.type = t; A = ACTS[t]; judge = A.judge; document.body.dataset.type = t; if (t === "react" || t === "sprawl") judge.reactMode = t === "react";
+  state.need = 0; state.type = t; A = ACTS[t]; judge = A.judge; document.body.dataset.type = t; if (t === "react" || t === "sprawl") judge.reactMode = t === "react";
   all(".typeName").forEach((e) => (e.textContent = NAMES[t])); demo($("setupFig"), t, { label: NAMES[t] + " 시범 그림" }); $("setupPoints").innerHTML = points(t); $("setupTop").innerHTML = ACTS[t].checks.slice(0, 3).map((c) => `<li>${esc(ACTS[t].msgs[c.id].fix.replace("더 굽혀", "굽혀"))}</li>`).join(""); $("setupPlace").innerHTML = `기기를 <b>${info(t).view === "정면" ? "정면" : "옆"} ${esc(info(t).cameraDistance || "3~4m")}</b> 떨어진 곳에 세우고, 머리부터 발끝까지 나오게 서요. ${info(t).view === "정면" ? "발 너비와 팔꿈치는 앞에서 봐야 보여요." : "엉덩이 높이와 등은 옆에서 봐야 보여요."}`;
   state.tech = null; pickTech(0); $("setupVidH").hidden = !VIDEOS[t].length; $("setupVids").innerHTML = vidHtml(VIDEOS[t].slice(0, 3)); renderSkillBar();
 }
@@ -608,7 +615,7 @@ function renderSide() {
   const L = [...records.db.records].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 4); $("sideRecent").innerHTML = L.map((r) => `<li><b>${esc(r.cls)}</b> ${NAMES[r.type]} ${r.pass}/${r.n}<small>${esc(r.at.slice(5, 16))}</small></li>`).join("") || `<li class="side-empty">아직 기록이 없어요</li>`;
 }
 const Q = ["매트에서 흘린 땀은 매트가 기억한다.", "넘어지는 법을 아는 사람이 다시 일어난다.", "균형 잡힌 자세가 가장 빠르다.", "한 번 더. 딱 한 번만 더.", "짝을 지켜 주는 사람이 진짜 강한 사람이다."]; let qi = 0, si = 0;
-function nextSlide() { const s = all(".cs-slide", $("show")), ok = (x) => SKILLS[state.style].includes(x.querySelector(".fig").dataset.demo); s[si].classList.remove("on"); do si = (si + 1) % s.length; while (!ok(s[si])); s[si].classList.add("on"); }
+function nextSlide() { const s = all(".cs-slide", $("show")), ok = (x) => { const f = x.querySelector(".fig"); return !f || SKILLS[state.style].includes(f.dataset.demo); }; s[si].classList.remove("on"); do si = (si + 1) % s.length; while (!ok(s[si])); s[si].classList.add("on"); }
 setInterval(() => { if (current !== "landing" || document.hidden) return; qi = (qi + 1) % Q.length; $("heroQuoteText").textContent = Q[qi]; nextSlide(); }, 5000);
 $("show").onclick = () => { nextSlide(); };
 
@@ -627,7 +634,7 @@ const imgs = all("#cnStill img", sp);
   const t0 = performance.now(); let seen = 0, moved = -1e9; const tick = () => { if (gone) return; const now = performance.now(); if (v.currentTime !== seen) { seen = v.currentTime; moved = now; } const film = !calm && now - moved < 700 && v.readyState > 1; $("cnFilm").classList.toggle("on", film); const s = film ? seen : ((now - t0) / 1000) % 12; setScene(s < CUT[1] ? 0 : s < CUT[2] ? 1 : 2); setTimeout(tick, 100); };
   let last = performance.now(); const draw = (n) => { if (gone) return; const dt = Math.min(0.05, (n - last) / 1000), t = n / 1000, k = W / innerWidth; last = n; g.clearRect(0, 0, W, H); if (scene === 0) { requestAnimationFrame(draw); return; } g.globalAlpha = 0.9;
     for (const b of bits) { b.y += b.v * dt; if (b.y > 1.05) { b.y = -0.05; b.x = R(0, 1); } const f = Math.abs(Math.cos(t * 4 + b.p)), s = b.s * k; g.save(); g.translate((b.x + Math.sin(t * 1.3 + b.p) * 0.014) * W, b.y * H); g.rotate(b.p + t); g.fillStyle = b.c; g.fillRect(-s / 2, (-s * f) / 2, s, Math.max(1, s * f) * 0.7); g.restore(); }
-    requestAnimationFrame(draw); }; if (!calm) requestAnimationFrame(draw);
+    requestAnimationFrame(draw); }; // 꽃가루는 쓰지 않음
   tick();
   const end = (then) => { if (gone) return; gone = true; sp.classList.add("out"); document.body.classList.remove("splash-on"); setTimeout(() => sp.remove(), 450); if (then) then(); };
   $("splashGo").onclick = () => { unlockAudio(); whistle(); end(openQuick); }; $("splashHome").onclick = () => { unlockAudio(); end(); };

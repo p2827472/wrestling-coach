@@ -56,14 +56,13 @@ export const EASY = Object.fromEntries(STEPS.filter((s) => s.t).map((s) => [s.t,
 const R = {
   warm: { n: "준비운동", list: [["매트 돌며 가볍게 뛰기", "숨이 조금 찰 만큼만. 방향을 한 번 바꿔요", 90], ["무릎 높이 · 뒤꿈치 차기", "20초씩 번갈아요", 40], ["옆으로 뛰기", "낮은 자세로 좌우 왕복", 30], ["어깨 돌리기", "앞으로 크게, 뒤로 크게", 30], ["엉덩이 관절 풀기", "한 발씩 앞으로 크게 디디고 몸통 돌리기", 40], ["곰 걸음", "손과 발로 걷기. 무릎은 매트에서 살짝 띄워요", 30], ["새우 빼기", "등을 대고 누워 발로 밀며 엉덩이 빼기", 40], ["앞구르기 · 옆구르기", "턱을 당기고 어깨로 둥글게", 40], ["목 버티기", "손바닥으로 이마·뒤통수·옆머리를 밀고 목은 버텨요. 방향마다 8초, 아프면 멈춰요", 40], ["엉덩이 들기", "누워서 엉덩이를 천천히 올렸다 내리기", 30], ["기본자세 스텝", "마지막은 레슬링 자세로 앞뒤·좌우", 40]] },
   cool: { n: "정리운동", list: [["천천히 걷기", "숨이 가라앉을 때까지", 60], ["엉덩이 앞쪽 늘리기", "한쪽 무릎을 꿇고 앞으로. 좌우 20초씩", 40], ["허벅지 뒤쪽 늘리기", "앉아서 발끝 쪽으로, 등은 곧게. 좌우 20초씩", 40], ["가슴과 어깨 늘리기", "벽에 팔을 대고 몸을 돌리기. 좌우 20초씩", 40], ["등 둥글게 · 펴기", "네발 자세에서 천천히", 30], ["누워서 숨 고르기", "4초 들이쉬고 6초 내쉬기", 40]] },
-  power: { n: "기초 체력", list: [["앉았다 일어나기", "가슴을 세우고 무릎은 발끝 방향", 40], ["쉬기", "", 20], ["팔굽혀펴기", "힘들면 무릎을 대고", 40], ["쉬기", "", 20], ["수건 당기기 버티기", "문이 아니라 기둥이나 짝과 수건을 잡고 버티기", 30], ["쉬기", "", 20], ["엎드려 버티기", "배에 힘을 주고 엉덩이를 처지지 않게", 30], ["쉬기", "", 20], ["스프롤하고 일어나기", "정확하게, 서두르지 않고", 40], ["쉬기", "", 20], ["한 발씩 앞으로 앉기", "무릎이 안으로 모이지 않게", 40], ["쉬기", "", 20], ["엉덩이 들고 버티기", "누워서 발로 밀기", 30], ["쉬기", "", 40]], round: 2 },
 };
 const CALLS = { free: ["스텝!", "낮추고!", "태클!", "스프롤!", "낮추고, 태클!", "태클, 다시 기본자세!", "스프롤, 뒤로 돌기!", "왼쪽!", "오른쪽!"], greco: ["스텝!", "낮추고!", "가슴 붙이기!", "팔 넣기!", "낮추고, 허리 잡기!", "왼쪽!", "오른쪽!", "다시 기본자세!"] };
-const WEEK = [["월", "배우기", "새 단계 하나 + 지난 단계 복습"], ["화", "체력", "기초 체력 + 스텝·레벨 낮추기"], ["수", "짝 연습", "손싸움 · 마무리 · 뒤로 돌기"], ["목", "바닥", "일어나기 · 옆굴리기 + 기초 체력"], ["금", "경기처럼", "이어 하기 + 조건 스파링 + 내 영상 보기"], ["토", "쉬거나 가볍게", "걷기 · 늘리기"], ["일", "쉬는 날", "몸이 강해지는 시간이에요"]];
+const WEEK = [["월", "배우기", "새 단계 하나 + 지난 단계 복습"], ["화", "힘", "당기는 힘 또는 다리 힘 + 스텝·레벨 낮추기"], ["수", "짝 연습", "손싸움 · 마무리 · 뒤로 돌기"], ["목", "바닥", "일어나기 · 옆굴리기 + 미는 힘"], ["금", "경기처럼", "경기 체력 + 조건 스파링 + 내 영상 보기"], ["토", "쉬거나 가볍게", "걷기 · 늘리기"], ["일", "쉬는 날", "몸이 강해지는 시간이에요"]];
 const MATCH = [["일주일 전", ["새 기술은 그만, 가장 자신 있는 공격 하나와 막기 하나만 다듬어요", "체급과 몸무게는 지도자·보호자와 함께 확인해요. 굶거나 물을 끊지 않아요"]], ["하루 전", ["경기복 · 신발 · 수건 · 물 · 여벌 옷을 챙겨요", "훈련은 가볍게, 평소 시각에 자요"]], ["경기 날", ["먹어 본 음식만, 물은 조금씩 자주", "경기 20분쯤 전에 준비운동을 다시 해서 땀이 살짝 나게", "첫 30초에 할 것 하나만 정해요. 예: ‘낮게, 손목 먼저’"]], ["경기 뒤", ["악수하고 상대 지도자에게도 인사해요", "잃은 점수를 ‘스파링 점수판’에 적고 ‘내 약점’에서 다음 연습을 골라요"]]];
 const WHO = { solo: ["혼자", "solo"], pair: ["짝과 · 지도자와", "pair"], coach: ["지도자 옆에서만", "coach"] };
 
-let O = null, db = {}, open = null, P = null;
+let O = null, db = {}, open = null, P = null, plans = {}, ED = null; const PKEY = "wrcoach.plan.v1"; try { plans = JSON.parse(localStorage.getItem(PKEY) || "{}") || {}; } catch {}
 try { db = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch {}
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
 const mine = () => (db[O.who() || "_"] = db[O.who() || "_"] || { done: {}, chk: {}, best: {} });
@@ -78,24 +77,24 @@ const day = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0");
 export function init(o) { O = o; }
 // 연습 한 판이 끝났을 때: 이 단계를 통과했는지
 export function result(t, pass, n) {
-  const s = list().find((x) => x.t === t); if (!s) return null; const m = mine(), was = passed(s), rate = n ? pass / n : 0, i = solo().indexOf(s) + 1; m.best[s.id] = Math.max(m.best[s.id] || 0, Math.round(rate * 100));
+  tick1("go", t); const s = list().find((x) => x.t === t); if (!s) return null; const m = mine(), was = passed(s), rate = n ? pass / n : 0, i = solo().indexOf(s) + 1; m.best[s.id] = Math.max(m.best[s.id] || 0, Math.round(rate * 100));
   const ok = n >= (MIN[t] || 5) && rate >= NEED; if (ok && !was) m.done[s.id] = day(); keep(); const nx = next();
   return { now: ok && !was, ok: ok || was, text: ok && !was ? `혼자 훈련 ${i}단계 통과!${nx ? ` 다음은 ‘${nx.n}’` : " 혼자 하는 단계를 모두 마쳤어요"}` : was ? `혼자 훈련 ${i}단계는 이미 통과했어요` : `혼자 훈련 ${i}단계: 별 3개가 70% 이상이면 통과 (지금 ${Math.round(rate * 100)}%)` };
 }
 // 홈의 띠
 export function band() {
-  const L = solo(), M = mat(), d = L.filter(passed).length, nx = next(); $("cbTitle").textContent = nx ? `${L.indexOf(nx) + 1}단계 · ${nx.n}` : "혼자 하는 단계를 모두 마쳤어요!"; $("cbSub").textContent = nx ? nx.e : "이제 매트에서 지도자와 이어 가요"; $("cbBar").innerHTML = bar(L, nx); $("cbCount").textContent = `혼자 ${d}/${L.length} · 매트 ${M.filter(passed).length}/${M.length}`; $("cbGo").textContent = d ? "오늘 훈련 이어서 하기" : "오늘 훈련 시작";
+  const L = solo(), M = mat(), d = L.filter(passed).length, nx = next(); $("cbTitle").textContent = nx ? `${L.indexOf(nx) + 1}단계 · ${nx.n}` : "혼자 하는 단계를 모두 마쳤어요!"; $("cbSub").textContent = nx ? nx.e : "이제 매트에서 지도자와 이어 가요"; $("cbBar").innerHTML = bar(L, nx); $("cbCount").textContent = `혼자 ${d}/${L.length} · 매트 ${M.filter(passed).length}/${M.length}`; if (plan()) { const p = plan(), n = planLeft(); $("cbTitle").textContent = n ? `선생님이 정한 훈련 ${n}가지 남음` : "오늘 훈련을 모두 마쳤어요!"; $("cbSub").textContent = p.memo || "눌러서 차례대로 해요"; } $("cbGo").textContent = d ? "오늘 훈련 이어서 하기" : "오늘 훈련 시작";
 }
 const bar = (L, nx) => L.map((s) => `<i class="${passed(s) ? "on" : s === nx ? "now" : ""}"></i>`).join("");
 // 시작 창의 큰 칸
-export function quick() { const L = solo(), nx = next(), d = L.filter(passed).length; $("qfSmall").textContent = d ? `혼자 하는 훈련 ${d}/${L.length}` : "처음이라면"; $("qfTitle").textContent = !nx ? "오늘 훈련 하기" : d ? `${L.indexOf(nx) + 1}단계 · ${nx.n}` : "1단계부터 차근차근"; $("qfGo").textContent = d ? "이어서 하기" : "시작하기"; }
+export function quick() { const L = solo(), nx = next(), d = L.filter(passed).length; $("qfSmall").textContent = d ? `혼자 하는 훈련 ${d}/${L.length}` : "처음이라면"; $("qfTitle").textContent = !nx ? "오늘 훈련 하기" : d ? `${L.indexOf(nx) + 1}단계 · ${nx.n}` : "1단계부터 차근차근"; $("qfGo").textContent = d ? "이어서 하기" : "시작하기"; if (plan()) { $("qfSmall").textContent = "선생님이 정한"; $("qfTitle").textContent = "오늘 훈련"; } }
 export function render() {
   if (!O || !$("crList")) return; const L = solo(), M = mat(), nx = next(), nm = nextMat(), d = L.filter(passed).length, m = mine(), who = O.who();
   const sel = $("crWho"); sel.replaceChildren(new Option("이름 없이 하기", ""), ...O.players().map((n) => new Option(n, n))); sel.value = who;
   $("crHead").innerHTML = `<div class="cr-prog"><b>${d}<small> / ${L.length}단계 · 매트에서 ${M.filter(passed).length} / ${M.length}</small></b><div class="cb-bar">${bar(L, nx)}</div></div>`;
   if (open === null) open = nx ? nx.id : "";
   $("crList").innerHTML = `<h2 class="cr-group">혼자 하는 훈련<small>카메라와 소리로 연습해요</small></h2>` + L.map((s, i) => card(s, i, nx, m)).join("") + `<h2 class="cr-group mat">매트에서 지도자와<small>짝과 몸이 닿는 기술이에요. 지도자가 있을 때만 해요</small></h2>` + M.map((s, i) => card(s, i, nm, m)).join(""); $("crList").querySelectorAll("[data-fig]").forEach((b) => O.demo(b, b.dataset.fig, { label: b.dataset.label + " 시범 그림" }));
-  $("crToday").innerHTML = today(nx).map(([a, b, c, act], i) => `<li><i>${i + 1}</i><span><b>${esc(a)}</b><small>${esc(b)}</small></span><em>${c}</em>${act ? `<button class="btn small${i ? "" : " primary"}" ${act}>${i ? "열기" : "시작"}</button>` : ""}</li>`).join("");
+  const pl = plan(); $("crTodayT").textContent = pl ? "선생님이 정한 오늘 훈련" : "오늘 훈련"; $("plOpen").textContent = pl ? "훈련 고치기" : "선생님이 정하기"; $("crMemo").hidden = !(pl && pl.memo); $("crMemo").textContent = pl ? pl.memo : ""; $("crToday").innerHTML = pl ? planHtml(pl) : today(nx).map(([a, b, c, act], i) => `<li><i>${i + 1}</i><span><b>${esc(a)}</b><small>${esc(b)}</small></span><em>${c}</em>${act ? `<button class="btn small${i ? "" : " primary"}" ${act}>${i ? "열기" : "시작"}</button>` : ""}</li>`).join("");
 }
 function card(s, i, nx, m) {
   const on = open === s.id, ok = passed(s), [wn, wc] = WHO[s.who], best = m.best[s.id], ck = m.chk[s.id] || [];
@@ -113,14 +112,53 @@ function today(nx) {
   const L = solo(), nm = nextMat(), old = L.filter((s) => passed(s) && s.t), m = mine(), rev = old.sort((a, b) => (m.done[a.id] < m.done[b.id] ? -1 : 1))[new Date().getDate() % Math.max(1, old.length)], out = [["준비운동", "몸을 데우고 목과 어깨까지", "8분", 'data-play="warm"']];
   if (rev && rev !== nx) out.push([`복습: ${rev.n}`, "지난번보다 하나라도 더", "5분", `data-go="${rev.t}"`]);
   if (nx && nx.id !== "warm") out.push([`오늘 배울 것: ${nx.n}`, nx.amt, "15분", nx.t ? `data-go="${nx.t}"` : `data-open="${nx.id}"`]); else if (nx) { const s = L.find((x) => x.t === "stance"); out.push([`오늘 배울 것: ${s.n}`, s.amt, "15분", 'data-go="stance"']); }
-  if (nm) out.push([`지도자가 있다면: ${nm.n}`, "매트에서 짝과 함께", "10분", `data-open="${nm.id}"`]); out.push(["이어 하기", "소리에 맞춰 혼자서", "2분", 'data-play="chain"'], ["기초 체력", "힘들면 쉬는 시간을 늘려요", "13분", 'data-play="power"'], ["정리운동", "숨을 고르고 천천히 늘리기", "4분", 'data-play="cool"']); return out;
+  if (nm) out.push([`지도자가 있다면: ${nm.n}`, "매트에서 짝과 함께", "10분", `data-open="${nm.id}"`]); out.push(["이어 하기", "소리에 맞춰 혼자서", "2분", 'data-play="chain"'], [`체력: ${O.fitName(O.fitNext())}`, "소리로 이끌어 줘요", `${O.fitMin(O.fitNext())}분`, `data-fit="${O.fitNext()}"`], ["정리운동", "숨을 고르고 천천히 늘리기", "4분", 'data-play="cool"']); return out;
 }
+// ── 선생님이 정하는 훈련 ── 선수마다 하나, 없으면 모두에게 정한 것. k: play 따라 하기 / fit 체력 / go 판정 기술 / mat 매트 기술 / coach 내 영상 / own 직접 쓴 것
+const JUDGED = () => list().filter((s) => s.t), MAXI = 10;
+export const plan = () => plans[O.who() || "_"] || plans["*"] || null;
+const doneOf = () => { const m = mine(), p = plan(); if (!p) return {}; if (!m.pd || m.pd.d !== day() || m.pd.p !== p.at) m.pd = { d: day(), p: p.at, c: {} }; return m.pd.c; };
+const planTitle = (x) => (x.k === "play" ? { warm: "준비운동", cool: "정리운동", chain: "이어 하기" }[x.v] : x.k === "fit" ? "체력: " + O.fitName(x.v) : x.k === "go" ? O.names[x.v] : x.k === "mat" ? (STEPS.find((s) => s.id === x.v) || {}).n : x.k === "coach" ? "내 영상 찍고 고치기" : x.v) || "";
+const amount = (x) => (x.k === "go" ? `${x.c}${x.v === "stance" || x.v === "step" ? "초" : "번"} × ${x.s}` : x.s > 1 ? `${x.s}번 하기` : "1번 하기");
+const fits = (x) => x.k !== "go" || JUDGED().some((s) => s.t === x.v);
+export function tick1(k, v) { const p = plan(); if (!p) return; const c = doneOf(), i = p.items.findIndex((x, j) => x.k === k && (x.v === v || k === "coach") && (c[j] || 0) < x.s); if (i >= 0) { c[i] = (c[i] || 0) + 1; keep(); } }
+const planLeft = () => { const p = plan(), c = doneOf(); return p ? p.items.filter((x, i) => fits(x) && (c[i] || 0) < x.s).length : 0; };
+function planHtml(p) {
+  const c = doneOf(), n = p.items.filter(fits).length, act = (x) => ({ play: `data-play="${x.v}"`, fit: `data-fit="${x.v}"`, go: `data-go="${x.v}" data-c="${x.c}"`, mat: `data-open="${x.v}"`, coach: `data-ask=""` }[x.k]); let first = true;
+  return p.items.map((x, i) => { if (!fits(x)) return ""; const k = Math.min(x.s, c[i] || 0), ok = k >= x.s, f = !ok && first; if (f) first = false; return `<li class="${ok ? "ok" : ""}"><i>${ok ? "✓" : i + 1}</i><span><b>${esc(planTitle(x))}</b><small>${amount(x)}${x.s > 1 ? ` · ${k}번 했어요` : ""}</small></span><em></em>${x.k === "mat" || x.k === "own" ? `<button class="btn small" data-tick="${i}">${ok ? "취소" : "했어요"}</button>` : `<button class="btn small${f ? " primary" : ""}" ${act(x)}>${ok ? "다시" : "시작"}</button>`}</li>`; }).join("") + (n && !planLeft() ? `<li class="all"><i>🏅</i><span><b>오늘 훈련을 모두 마쳤어요!</b><small>물을 마시고 푹 쉬어요</small></span></li>` : "");
+}
+// 만들기 창
+const OPT = () => [["", "더할 훈련 고르기"], ["play:warm", "준비운동"], ...JUDGED().map((s) => ["go:" + s.t, O.names[s.t]]), ["play:chain", "이어 하기"], ...O.fits().map(([i, n]) => ["fit:" + i, "체력: " + n]), ...mat().map((s) => ["mat:" + s.id, "매트: " + s.n]), ["coach:", "내 영상 찍고 고치기"], ["play:cool", "정리운동"], ["own:", "직접 쓰기"]];
+const load0 = (w) => { const p = plans[w]; ED = { w, memo: p ? p.memo : "", items: p ? p.items.map((x) => ({ ...x })) : [{ k: "play", v: "warm", s: 1 }, { k: "play", v: "cool", s: 1 }] }; };
+function edit() {
+  const s = $("plWho"); s.replaceChildren(new Option("모든 선수", "*"), ...O.players().map((n) => new Option(n, n))); s.value = ED.w; $("plMemo").value = ED.memo; $("plAdd").replaceChildren(...OPT().map(([v, n]) => new Option(n, v))); $("plDel").hidden = !plans[ED.w];
+  $("plList").innerHTML = ED.items.map((x, i) => `<li><span>${x.k === "own" ? `<input type="text" maxlength="40" value="${esc(x.v)}" data-own="${i}" aria-label="훈련 이름" placeholder="예: 로프 3번">` : `<b>${esc(planTitle(x))}</b>`}${x.k === "go" ? `<label>${x.v === "stance" || x.v === "step" ? "초" : "번"} <input type="number" min="3" max="${x.v === "stance" || x.v === "step" ? 120 : 30}" value="${x.c}" data-c="${i}"></label>` : ""}<label>묶음 <input type="number" min="1" max="10" value="${x.s}" data-s="${i}"></label></span><button type="button" data-up="${i}" aria-label="위로"${i ? "" : " disabled"}>↑</button><button type="button" data-rm="${i}" aria-label="빼기">✕</button></li>`).join("");
+}
+const clampN = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v) || a));
+function okItem(x) { // 받은 글이나 저장할 값 확인
+  if (!x || typeof x !== "object") return null; const s = clampN(x.s, 1, 10), v = String(x.v ?? "").slice(0, 40); if (x.k === "play" && ["warm", "cool", "chain"].includes(v)) return { k: "play", v, s }; if (x.k === "fit" && O.fits().some((f) => f[0] === v)) return { k: "fit", v, s }; if (x.k === "go" && O.names[v]) return { k: "go", v, s, c: clampN(x.c, 3, v === "stance" || v === "step" ? 120 : 30) };
+  if (x.k === "mat" && STEPS.some((q) => q.id === v && q.who !== "solo")) return { k: "mat", v, s }; if (x.k === "coach") return { k: "coach", v: "", s }; if (x.k === "own" && v.trim()) return { k: "own", v: v.trim(), s }; return null;
+}
+const savePlans = () => { try { localStorage.setItem(PKEY, JSON.stringify(plans)); return true; } catch { return false; } }, plSay = (t) => ($("plMsg").textContent = t);
+const pack = (p) => "레슬링훈련:" + btoa(unescape(encodeURIComponent(JSON.stringify({ v: 1, memo: p.memo, items: p.items })))); export const unpack = (t) => { const m = /레슬링훈련:\s*([A-Za-z0-9+/=]+)/.exec(t || ""); if (!m) return null; try { const d = JSON.parse(decodeURIComponent(escape(atob(m[1])))), items = (Array.isArray(d.items) ? d.items : []).slice(0, MAXI).map(okItem).filter(Boolean); return items.length ? { memo: String(d.memo || "").slice(0, 80), items } : null; } catch { return null; } };
+export function planUI() {
+  $("plOpen").onclick = () => { load0(plans[O.who()] ? O.who() : "*"); edit(); plSay(""); $("plText").hidden = true; $("plText").value = ""; $("plDlg").showModal(); }; $("plClose").onclick = () => $("plDlg").close(); $("plWho").onchange = (e) => { load0(e.target.value); edit(); plSay(""); };
+  $("plAdd").onchange = (e) => { const [k, v] = e.target.value.split(":"); if (!k) return; if (ED.items.length >= MAXI) { e.target.value = ""; return plSay("하루에 열 가지까지 넣을 수 있어요."); } const x = { k, v: v || "", s: k === "go" ? 3 : 1 }; if (k === "go") x.c = v === "stance" || v === "step" ? 30 : 10; const last = ED.items[ED.items.length - 1]; if (last && last.k === "play" && last.v === "cool" && v !== "cool") ED.items.splice(-1, 0, x); else ED.items.push(x); ED.memo = $("plMemo").value; edit(); };
+  $("plList").addEventListener("click", (e) => { const u = e.target.closest("[data-up]"), r = e.target.closest("[data-rm]"); if (!u && !r) return; ED.memo = $("plMemo").value; if (u) { const i = +u.dataset.up; [ED.items[i - 1], ED.items[i]] = [ED.items[i], ED.items[i - 1]]; } else ED.items.splice(+r.dataset.rm, 1); edit(); });
+  $("plList").addEventListener("input", (e) => { const d = e.target.dataset; if (d.own) ED.items[d.own].v = e.target.value; if (d.c) ED.items[d.c].c = +e.target.value; if (d.s) ED.items[d.s].s = +e.target.value; });
+  $("plSave").onclick = () => { const items = ED.items.map(okItem).filter(Boolean); if (!items.length) return plSay("훈련을 하나 이상 넣어 주세요."); plans[ED.w] = { at: Date.now(), memo: $("plMemo").value.trim().slice(0, 80), items }; if (!savePlans()) return plSay("이 브라우저에는 저장하지 못했어요."); $("plDlg").close(); render(); };
+  $("plDel").onclick = () => { delete plans[ED.w]; savePlans(); $("plDlg").close(); render(); };
+  $("plCopy").onclick = async () => { const items = ED.items.map(okItem).filter(Boolean); if (!items.length) return plSay("훈련을 하나 이상 넣어 주세요."); const t = pack({ memo: $("plMemo").value.trim().slice(0, 80), items }); $("plText").hidden = false; $("plText").value = t; try { await navigator.clipboard.writeText(t); plSay("복사했어요. 카톡에 붙여 넣으면 학생이 자기 기기에서 불러올 수 있어요."); } catch { $("plText").select(); plSay("아래 글을 길게 눌러 복사하세요."); } };
+  $("plPaste").onclick = () => { const b = $("plText"); if (b.hidden || !b.value.trim()) { b.hidden = false; b.value = ""; b.focus(); return plSay("받은 글을 붙여 넣고 ‘받은 훈련 불러오기’를 다시 눌러요."); } const p = unpack(b.value); if (!p) return plSay("이 앱에서 만든 훈련 글이 아니에요."); ED.items = p.items; ED.memo = p.memo; b.value = ""; b.hidden = true; edit(); plSay("불러왔어요. ‘저장’을 누르면 오늘 훈련이 돼요."); };
+}
+// 다른 화면(체력)에서도 쓰는 따라 하기
+export function run(name, L, onfin) { quiet(); P = { id: "", name, L, i: 0, left: L[0][2], on: true, call: 3, onfin }; $("gdDlg").showModal(); O.awake(true); say(); draw(); P.tm = setInterval(tick, 1000); }
 // ── 따라 하기 진행기 ──
 function play(id) {
   quiet(); const ch = id === "chain"; let L; if (ch) L = [["준비", "기본자세로 서요. 소리가 나오면 바로 움직여요", 5], ["이어 하기", "", 50], ["쉬기", "걸으며 숨 고르기", 20], ["이어 하기", "", 50]]; else { const r = R[id]; L = []; for (let k = 0; k < (r.round || 1); k++) L.push(...r.list); if (L[L.length - 1][0] === "쉬기") L.pop(); }
   P = { id, name: ch ? "이어 하기" : R[id].n, L, i: 0, left: L[0][2], on: true, call: 3 }; $("gdDlg").showModal(); O.awake(true); say(); draw(); P.tm = setInterval(tick, 1000);
 }
-const say = () => { const x = P.L[P.i]; O.say(x[0] + (x[1] && x[0] !== "쉬기" ? ". " + x[1] : "")); };
+const say = () => { const x = P.L[P.i], n = P.L[P.i + 1]; if (x[0] === "쉬기") return O.say(n ? `쉬기. 다음은 ${n[0]}` : "쉬기"); O.say(x[0] + (x[1] && x[0] !== "쉬기" ? ". " + x[1] : "")); };
 function tick() {
   if (!P || !P.on) return; P.left--; if (P.left <= 3 && P.left > 0) O.beep(660, 0.08);
   if (P.id === "chain" && P.L[P.i][0] === "이어 하기" && P.left > 2 && --P.call <= 0) { const C = CALLS[O.style()]; let c; do c = C[(Math.random() * C.length) | 0]; while (c === P.word); P.word = c; O.say(c); P.call = 3 + ((Math.random() * 2) | 0); }
@@ -130,14 +168,14 @@ function move(d) { const n = P.i + d; if (n < 0) return; if (n >= P.L.length) re
 function draw() {
   const x = P.L[P.i], ch = P.id === "chain" && x[0] === "이어 하기", nx = P.L[P.i + 1]; $("gdName").textContent = `${P.name} ${P.i + 1}/${P.L.length}`; $("gdNow").textContent = ch ? P.word || "준비…" : x[0]; $("gdHow").textContent = ch ? "소리에 맞춰 바로 움직이고 기본자세로 돌아와요" : x[1]; $("gdSec").textContent = P.left; $("gdRing").style.setProperty("--p", P.left / x[2]); $("gdDlg").classList.toggle("rest", x[0] === "쉬기"); $("gdNext").textContent = nx ? `다음: ${nx[0]}` : "마지막이에요"; $("gdGo").textContent = P.on ? "⏸ 멈춤" : "▶ 계속";
 }
-function finish() { const id = P.id, n = P.name, m = mine(), s = STEPS.find((x) => x.play === id); clearInterval(P.tm); P.fin = true; P.on = false; O.beep(1100, 0.25); O.say(`${n} 끝! 수고했어요`); $("gdNow").textContent = `${n} 끝!`; $("gdHow").textContent = "물을 조금 마시고 숨을 골라요. 아픈 곳이 있으면 지도자에게 말해요."; $("gdSec").textContent = "✓"; $("gdNext").textContent = ""; $("gdGo").textContent = "닫기"; if (s) { (m.chk[s.id] = m.chk[s.id] || [])[0] = true; check(s, m); } }
+function finish() { const id = P.id, n = P.name, m = mine(), s = STEPS.find((x) => x.play === id); clearInterval(P.tm); P.fin = true; P.on = false; O.beep(1100, 0.25); O.say(`${n} 끝! 수고했어요`); $("gdNow").textContent = `${n} 끝!`; $("gdHow").textContent = "물을 조금 마시고 숨을 골라요. 아픈 곳이 있으면 지도자에게 말해요."; $("gdSec").textContent = "✓"; $("gdNext").textContent = ""; $("gdGo").textContent = "닫기"; if (P.onfin) P.onfin(); else tick1("play", id); if (s) { (m.chk[s.id] = m.chk[s.id] || [])[0] = true; check(s, m); } }
 function check(s, m) { const ok = s.ok.every((_, k) => (m.chk[s.id] || [])[k]); if (ok && !m.done[s.id]) { m.done[s.id] = day(); O.say(`${s.n} 통과!`); } else if (!ok) delete m.done[s.id]; keep(); return ok; }
 export function quiet() { if (!P) return; clearInterval(P.tm); P = null; O.awake(false); const d = $("gdDlg"); if (d.open) d.close(); }
 
 document.addEventListener("click", (e) => {
   const q = (a) => e.target.closest(`#courseScr [${a}], #crBand [${a}]`); let b;
   if ((b = q("data-open"))) { const id = b.dataset.open, same = open === id && b.classList.contains("cr-top"); open = same ? "" : id; render(); const c = $("st-" + id); if (c && !same) c.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
-  if ((b = q("data-go"))) return O.go(b.dataset.go); if ((b = q("data-play"))) return play(b.dataset.play); if ((b = q("data-ask"))) return O.coach(b.dataset.ask);
+  if ((b = q("data-tick"))) { const p = plan(), c = doneOf(), i = +b.dataset.tick, x = p.items[i]; c[i] = (c[i] || 0) >= x.s ? 0 : (c[i] || 0) + 1; keep(); render(); return; } if ((b = q("data-fit"))) return O.fit(b.dataset.fit); if ((b = q("data-go"))) return O.go(b.dataset.go, +b.dataset.c || 0); if ((b = q("data-play"))) return play(b.dataset.play); if ((b = q("data-ask"))) return O.coach(b.dataset.ask);
 });
 $("crList").addEventListener("change", (e) => { const b = e.target.closest("[data-chk]"); if (!b) return; const m = mine(), id = b.dataset.chk, s = STEPS.find((x) => x.id === id); (m.chk[id] = m.chk[id] || [])[+b.dataset.k] = b.checked; const ok = check(s, m); if (ok) { const nx = next(); open = nx ? nx.id : ""; render(); if (nx) $("st-" + nx.id).scrollIntoView({ block: "center", behavior: "smooth" }); } else if (s === undefined || $("st-" + id).classList.contains("ok")) render(); });
 $("crWho").onchange = (e) => { O.setWho(e.target.value); open = null; render(); }; $("crAdd").onclick = () => O.addPlayer(() => { open = null; render(); });

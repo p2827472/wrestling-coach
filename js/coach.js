@@ -70,7 +70,7 @@ export function show(r, T, prev) {
   o.append(el("p", "muted", ({ high: "", mid: "일부가 가려져 확실하지 않은 부분이 있어요. ", low: "잘 안 보여서 자신이 없어요. 옆에서 온몸이 나오게 다시 찍어 봐요. " }[r.sure]) + "연습한 뒤 다시 찍어 오면 이 점이 나아졌는지 봐 줘요. 마지막 판단은 지도자가 해요."));
 }
 // ── 지난 피드백 ──
-function save(x) { notes.push({ at: new Date().toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" }), who: O.who() || "", skill: cur().n, ...x }); keep(); history(); }
+function save(x) { O.done("coach", ""); notes.push({ at: new Date().toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" }), who: O.who() || "", skill: cur().n, ...x }); keep(); history(); }
 function history() { const H = mineNotes().slice(-5).reverse(), o = $("vcHist"); $("vcHistP").hidden = !H.length; o.replaceChildren(...H.map((x) => { const l = el("li"); l.append(el("em", "", x.at), el("span", "", x.fix ? `고칠 점: ${x.fix}` : x.good), el("small", "", x.by)); return l; })); }
 // ── 지난번 영상과 나란히 ──
 $("vcTwoPick").onclick = () => $("vcTwoIn").click(); $("vcTwoIn").onchange = (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; if (url2) URL.revokeObjectURL(url2); url2 = URL.createObjectURL(f); w.src = url2; w.load(); $("vcTwo").hidden = false; };
