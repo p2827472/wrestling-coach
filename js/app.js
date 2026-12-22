@@ -21,6 +21,7 @@ import * as Claude from "./claude.js";
 import { VIDEOS, LINKS } from "./videos.js";
 import { TECHS } from "./techs.js";
 import { LEGENDS } from "./legends.js";
+import { NEXT } from "./next.js";
 import { stopMirror } from "./tools.js";
 import * as Referee from "./referee.js";
 import * as Club from "./club.js";
@@ -77,6 +78,7 @@ try { history.replaceState({ s: "landing" }, ""); } catch {}
 window.addEventListener("popstate", (e) => { const to = (e.state && e.state.s) || "landing"; navDepth = Math.max(0, navDepth - 1); navPop = true; try { all("dialog[open]").forEach((d) => { d.onclose = null; d.close(); }); leavePractice(); if (to === "practice" || to === "compare") show("home"); else show(to); } finally { navPop = false; } });
 document.addEventListener("click", (e) => {
   const n = e.target.closest("[data-nav]"); if (n) { show(n.dataset.nav); return; }
+  if (e.target.closest("[data-next]")) { show("learn"); $("nextP").scrollIntoView({ block: "start" }); return; }
   if (e.target.closest("[data-legends]")) { show("learn"); $("legendP").scrollIntoView({ block: "start" }); return; }
   const cb = e.target.closest("[data-club]"); if (cb) { show("club"); segSet("clTabs", cb.dataset.club); Club.open(); Club.tab(cb.dataset.club); return; }
   if (e.target.closest("[data-match]")) { show("coach"); vcMode("match"); return; }
@@ -112,6 +114,9 @@ function renderTech(k) {
   $("techs").innerHTML = TECHS.filter((t) => (k === "all" || t.k === k) && (state.style !== "greco" || t.s !== "자유형")).map((t) => `<details class="tech"><summary><b>${esc(t.n)}</b><span>${SCORE(t.p)}<small>${t.s}</small></span></summary><p>${esc(t.w)}</p><ol>${t.h.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><p class="muted"><b>점수:</b> ${esc(t.pw)}</p><p class="muted"><b>막는 법:</b> ${esc(t.d)}</p></details>`).join("");
 }
 const legHtml = (l) => `<details class="leg"><summary><span><small>${esc(l.c)} · ${l.s === "greco" ? "그레코로만형" : "자유형"}</small><b>${esc(l.n)}</b><em>${esc(l.m)}</em></span></summary><p class="leg-r">${esc(l.r)}</p><p>${esc(l.w)}</p><h4>배울 점</h4><ol>${l.k.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>${l.safe ? `<p class="safe-note">⚠️ 들거나 던지거나 목을 감는 동작은 보기만 해요. 지도자가 직접 가르칠 때만 해요.</p>` : ""}<p class="leg-t"><small>오늘 하나만 따라 하기</small>${esc(l.t)}</p><div class="row">${l.fit ? `<button class="btn primary" data-legfit="${l.fit}">체력 훈련 하러 가기 →</button>` : l.go && SKILLS[l.s].includes(l.go) ? `<button class="btn primary" data-leg="${l.go}" data-ls="${l.s}">${esc(l.gw || NAMES[l.go])} 연습하기 →</button>` : ""}<a class="btn small" href="${l.u}" target="_blank" rel="noopener">자료: ${esc(l.ul)} ↗</a></div></details>`;
+let nxG = "atk"; function renderNext() { $("nxList").innerHTML = NEXT.filter((x) => x.g === nxG && (!x.s || x.s === state.style)).map((x) => `<details class="tech"><summary><b>${esc(x.q)}</b></summary><p class="nx-a">${esc(x.a)}</p><ol>${x.h.map((y) => `<li>${esc(y)}</li>`).join("")}</ol><button class="btn small primary" data-nx="${x.k}:${x.v}">이 연습 하러 가기 →</button></details>`).join(""); }
+segWire("nxTabs", (g) => { nxG = g; renderNext(); });
+$("nxList").onclick = (e) => { const b = e.target.closest("[data-nx]"); if (!b) return; const [k, v] = b.dataset.nx.split(":"); if (k === "go") { state.course = false; openSetup(v); } else { show("course"); Course.openStep(v); } };
 $("legends").innerHTML = LEGENDS.map(legHtml).join("");
 $("legends").onclick = (e) => { const b = e.target.closest("[data-leg]"), f = e.target.closest("[data-legfit]"); if (b) { if (state.style !== b.dataset.ls) setStyle(b.dataset.ls); state.course = false; openSetup(b.dataset.leg); } else if (f) { show("fit"); Fit.openKind(f.dataset.legfit); } };
 let techK = "all"; segWire("techTabs", (k) => renderTech((techK = k)));
@@ -119,7 +124,7 @@ let techK = "all"; segWire("techTabs", (k) => renderTech((techK = k)));
 // ───────────────────── 준비 화면 ─────────────────────
 function setStyle(s) {
   state.style = s === "greco" ? "greco" : "free"; try { localStorage.setItem("wrcoach.style", state.style); } catch {} document.body.dataset.style = state.style; all("[data-style-pick]").forEach((b) => { const on = b.dataset.stylePick === state.style; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
-  ACTS.stance.judge.greco = ACTS.step.judge.greco = state.style === "greco"; const L = SKILLS[state.style]; all("[data-type]").forEach((b) => b !== document.body && (b.hidden = !L.includes(b.dataset.type))); all("#learnTabs button").forEach((b) => (b.hidden = !L.includes(b.dataset.t))); if (!L.includes(learnT)) learnT = "stance"; if (!L.includes(state.type)) setType("stance"); if (A) renderSkillBar(); all(".st-name").forEach((e) => (e.textContent = STYLES[state.style])); renderTech(techK);
+  ACTS.stance.judge.greco = ACTS.step.judge.greco = state.style === "greco"; const L = SKILLS[state.style]; all("[data-type]").forEach((b) => b !== document.body && (b.hidden = !L.includes(b.dataset.type))); all("#learnTabs button").forEach((b) => (b.hidden = !L.includes(b.dataset.t))); if (!L.includes(learnT)) learnT = "stance"; if (!L.includes(state.type)) setType("stance"); if (A) renderSkillBar(); all(".st-name").forEach((e) => (e.textContent = STYLES[state.style])); renderTech(techK); renderNext();
 }
 all("[data-style-pick]").forEach((b) => (b.onclick = () => { setStyle(b.dataset.stylePick); if (current === "learn") renderLearn(); }));
 function pickTech(i) { state.tech = PTS[state.type][i]; const T = state.tech; $("techPick").innerHTML = PTS[state.type].map((x, k) => `<button data-i="${k}" class="${k === i ? "on" : ""}">${esc(x[0])} <span class="pt">${x[1]}점</span></button>`).join(""); $("techNote").innerHTML = `<b>${STYLES[state.style]} · ${esc(T[0])}</b> — ${esc(T[2])}`; }
@@ -638,6 +643,8 @@ function nextSlide() { const s = all(".cs-slide", $("show")), ok = (x) => { cons
 setInterval(() => { if (current !== "landing" || document.hidden) return; qi = (qi + 1) % Q.length; $("heroQuoteText").textContent = Q[qi]; nextSlide(); }, 5000);
 $("show").onclick = () => { nextSlide(); };
 
+// 인터넷이 없는 체육관: 주소로 연 앱(깃허브 등)에서만. 클로드 안에서는 쓰지 않음
+if (!FRAMED && "serviceWorker" in navigator && /github\.io$|^localhost$/.test(location.hostname)) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 // ── 첫 화면: 월계관과 소년체전 금메달. 큰 화면 하나에서 바로 시작 ──
 (() => {
   const sp = $("splash"), v = $("cnV"); document.body.classList.add("splash-on");

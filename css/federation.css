@@ -229,7 +229,6 @@ html { scroll-padding: 80px 0 90px; }
 .cn-scene video, .cn-still img { object-position: 50% 30% !important; } .cn-still img.on { transform-origin: 50% 45% !important; } .cine .cn-l.on b.gold { animation: cnUp .6s .35s both !important; } .cn-l b { letter-spacing: -.045em; } .cn-shade { background: linear-gradient(90deg, rgba(14,12,11,.78), rgba(14,12,11,.2) 60%), linear-gradient(0deg, rgba(14,12,11,.85), rgba(14,12,11,0) 55%) !important; } @media (orientation: portrait) { .cn-shade { background: linear-gradient(0deg, #0e0c0b 14%, rgba(14,12,11,.82) 34%, rgba(14,12,11,0) 62%) !important; } }
 .cs-slide.ph img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
 .qf-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; } .qs-first .qf-img + .qs-txt { z-index: 2; } .qs-first:has(.qf-img)::after { content: ""; background: linear-gradient(90deg, rgba(14,12,11,.94) 0, rgba(14,12,11,.7) 45%, rgba(14,12,11,.1) 80%); }
-.fig video { filter: saturate(.74) sepia(.14) contrast(1.06) brightness(.94); }
 @media (orientation: landscape) { .cn-scene video, .cn-still img { object-position: 60% 25% !important; } }
 @media (orientation: portrait) { .cn-scene video, .cn-still img { object-position: 50% 0 !important; } }
 .cine .cn-l.on span { animation: cnSoft 1s .15s both !important; } .cine .cn-l.on b, .cine .cn-l.on b.gold { animation: cnSoft 1.1s .5s both !important; } @keyframes cnSoft { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } } @media (prefers-reduced-motion: reduce) { .cine .cn-l.on span, .cine .cn-l.on b, .cine .cn-l.on b.gold { animation: none !important; } }
@@ -245,3 +244,6 @@ html { scroll-padding: 80px 0 90px; }
 #sideRow .seg { display: flex; } #sideRow .seg button { flex: 1; min-height: 44px; }
 .mt-vid { width: 100%; max-height: 62vh; background: #000; border-radius: 12px; display: block; margin-bottom: 10px; } .mt-item { border: 1px solid #d6dbe8; border-radius: 12px; padding: 12px; margin-top: 12px; } .mt-item .seg { display: flex; margin: 10px 0; } .mt-item .seg button { flex: 1; min-height: 44px; padding: 6px 4px; } .mt-item select { width: 100%; min-height: 46px; } .mt-memo input { width: 100%; min-height: 46px; margin: 6px 0 12px; }
 body.rv #home .start h2 i { display: none; } .mt-memo { display: block; }
+.nx-list { margin-top: 12px; } .nx-a { font-weight: 800; font-size: 1.1rem; color: #0a2f86; margin: 4px 0; } #nxTabs { display: flex; } #nxTabs button { flex: 1; min-height: 46px; padding: 6px 4px; }
+.qs-or small { display: block; margin: 4px 0 0; }
+.nx-list .btn { margin: 6px 0 14px; } .hm-legal .link-btn { padding: 10px 6px; min-height: 40px; }

@@ -10,3 +10,9 @@
 | 시범 그림 · 소리 | 이 앱 | 새로 만듦 |
 | 첫 화면과 시범 그림·움직임(media) | 그림: 챗지피티(OpenAI)로 새로 만든 가상의 중학생 선수. 장면 이어 붙이기: 이 앱에서 직접 만듦 | 실제 인물이나 기존 만화 인물이 아님 |
 
+## 만들 때 살펴본 깃허브 공개 앱
+코드와 글은 가져오지 않고 기능 구성만 참고했습니다.
+- packetbench/grindstone-guide: 상대 반응에 따라 다음 기술을 고르는 구성 → ‘이럴 땐 이렇게’
+- creater12352/matwise-wrestling-coach: 인터넷 없이 여는 방식
+- asunnyboy861/TakedownIQ: 잘 안 보인 장면은 판정하지 않고 다시 찍게 하기
+- sebastjanbas/machine-vision-exercise-monitoring: 한 사람 자료로만 잰 정확도의 한계
