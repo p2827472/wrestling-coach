@@ -152,3 +152,5 @@ body[data-screen="landing"] #landing > .sec[data-sec="tool"] .pick-sub, .why-tit
 @media (max-height: 480px) { .cn-words { height: 130px; } .cn-l span { font-size: 22px; } .cn-l b { font-size: 42px; } .cn-title { margin-bottom: 10px; } .cn-go, .cn-home { min-height: 48px; } }
 @media (prefers-reduced-motion: reduce) { .cine *, .cine.gold * { animation: none !important; } }
 @media (orientation: portrait) { .cn-a video { object-position: 71% 50%; } .cn-b video { object-position: 91% 50%; } }
+.cn-scene video { object-position: 82% 40%; animation: none !important; }
+@media (orientation: portrait) { .cn-scene { bottom: 0; } .cn-scene video { object-position: 50% 0; } .cn-shade { background: linear-gradient(0deg, #050a24 22%, rgba(5,10,36,.7) 36%, rgba(5,10,36,0) 52%) !important; } }

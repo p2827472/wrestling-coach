@@ -588,20 +588,17 @@ function nextSlide() { const s = all(".cs-slide", $("show")), ok = (x) => SKILLS
 setInterval(() => { if (current !== "landing" || document.hidden) return; qi = (qi + 1) % Q.length; $("heroQuoteText").textContent = Q[qi]; nextSlide(); }, 5000);
 $("show").onclick = () => { nextSlide(); };
 
-// ── 첫 화면: 어두운 체육관에서 혼자 → 번쩍 → 소년체전 금메달. 그림 한 장 위에서 바로 시작 ──
+// ── 첫 화면: 월계관과 소년체전 금메달. 큰 화면 하나에서 바로 시작 ──
 (() => {
-  const sp = $("splash"); if (new URLSearchParams(location.search).has("nosplash")) { sp.remove(); return; }
-  document.body.classList.add("splash-on"); const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, cv = $("cnFx"), g = cv.getContext("2d"), t0 = performance.now(), TURN = calm ? 0 : 3300; let gold = false, W = 0, H = 0, bits = [], gone = false;
-  const size = () => { const r = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = innerWidth * r; H = cv.height = innerHeight * r; }; size(); addEventListener("resize", size);
-  const R = (a, b) => a + Math.random() * (b - a), COL = ["#ffd83b", "#ffb400", "#fff2b0", "#e23a2e", "#2f6bff"];
-  const dust = () => { bits = Array.from({ length: 46 }, () => ({ x: R(0, 1), y: R(0, 1), s: R(0.8, 2.6), v: R(0.006, 0.02), p: R(0, 6) })); };
-  const party = () => { bits = Array.from({ length: 90 }, () => ({ x: R(0, 1), y: R(-1.1, 0), s: R(5, 11), v: R(0.13, 0.27), p: R(0, 6), c: COL[(Math.random() * COL.length) | 0] })); };
-  const va = $("cnA"), vb = $("cnB"), roll = (v) => { if (!calm) v.play().catch(() => {}); };
-  const turn = () => { if (gold || gone) return; gold = true; roll(vb); sp.classList.add("gold"); party(); }; dust(); roll(va); if (TURN) setTimeout(turn, TURN); else turn();
-  let last = t0; const draw = (n) => { if (gone || !sp.isConnected) return; const dt = Math.min(0.05, (n - last) / 1000), t = n / 1000, k = W / innerWidth; last = n; g.clearRect(0, 0, W, H);
-    for (const b of bits) { if (gold) { b.y += b.v * dt; if (b.y > 1.05) { b.y = -0.05; b.x = R(0, 1); } const x = (b.x + Math.sin(t * 1.3 + b.p) * 0.014) * W, f = Math.cos(t * 5 + b.p); g.save(); g.translate(x, b.y * H); g.rotate(b.p + t); g.fillStyle = b.c; g.globalAlpha = 0.92; g.fillRect(-b.s * k / 2, -b.s * k * Math.abs(f) / 2, b.s * k, Math.max(1, b.s * k * Math.abs(f)) * 0.7); g.restore(); }
-      else { b.y -= b.v * dt; if (b.y < 0) b.y = 1; g.globalAlpha = 0.25 + 0.3 * Math.sin(t + b.p) ** 2; g.fillStyle = "#ffcf8a"; g.beginPath(); g.arc((b.x + Math.sin(t * 0.4 + b.p) * 0.02) * W, b.y * H, b.s * k, 0, 7); g.fill(); } }
-    g.globalAlpha = 1; if (!calm) requestAnimationFrame(draw); }; requestAnimationFrame(draw);
+  const sp = $("splash"), v = $("cnV"); document.body.classList.add("splash-on");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, cv = $("cnFx"), g = cv.getContext("2d"); let W = 0, H = 0, tall = null, gone = false;
+  const pick = () => { const t = innerHeight > innerWidth; if (t === tall) return; tall = t; const n = t ? "media/hero-tall" : "media/hero"; v.poster = n + ".jpg"; if (!calm) { v.src = n + ".mp4"; v.play().catch(() => {}); } };
+  const size = () => { const r = Math.min(devicePixelRatio || 1, 1.5); W = cv.width = innerWidth * r; H = cv.height = innerHeight * r; pick(); }; size(); addEventListener("resize", () => { if (!gone) size(); });
+  sp.addEventListener("pointerdown", () => { if (!calm && v.paused) v.play().catch(() => {}); });
+  const R = (a, b) => a + Math.random() * (b - a), COL = ["#ffd83b", "#ffb400", "#fff2b0", "#e23a2e", "#2f6bff"], bits = Array.from({ length: 70 }, () => ({ x: R(0, 1), y: R(-1, 1), s: R(5, 11), v: R(0.09, 0.2), p: R(0, 6), c: COL[(Math.random() * COL.length) | 0] }));
+  let last = performance.now(); const draw = (n) => { if (gone) return; const dt = Math.min(0.05, (n - last) / 1000), t = n / 1000, k = W / innerWidth; last = n; g.clearRect(0, 0, W, H); g.globalAlpha = 0.9;
+    for (const b of bits) { b.y += b.v * dt; if (b.y > 1.05) { b.y = -0.05; b.x = R(0, 1); } const f = Math.abs(Math.cos(t * 4 + b.p)), s = b.s * k; g.save(); g.translate((b.x + Math.sin(t * 1.3 + b.p) * 0.014) * W, b.y * H); g.rotate(b.p + t); g.fillStyle = b.c; g.fillRect(-s / 2, (-s * f) / 2, s, Math.max(1, s * f) * 0.7); g.restore(); }
+    requestAnimationFrame(draw); }; if (!calm) requestAnimationFrame(draw);
   const end = (then) => { if (gone) return; gone = true; sp.classList.add("out"); document.body.classList.remove("splash-on"); setTimeout(() => sp.remove(), 450); if (then) then(); };
   $("splashGo").onclick = () => { unlockAudio(); whistle(); end(() => $("quickDlg").showModal()); }; $("splashHome").onclick = () => { unlockAudio(); end(); };
 })();
