@@ -71,7 +71,7 @@ export class TackleJudge {
     checks.order = { pass: lag <= th.orderSlack, value: Math.max(-1, Math.min(1, lag)), target: `낮추기가 먼저 (늦어도 ${th.orderSlack}초)`, unit: "초" };
     checks.deep = { pass: drop(low) >= th.dropMin, value: drop(low), target: `≥ ${th.dropMin}`, unit: "" };
     checks.travel = { pass: mv(far) >= th.travelMin, value: mv(far), target: `≥ ${th.travelMin}`, unit: "" };
-    const mid = fs.filter((f) => mv(f) >= 0.4), head = median(mid.map((f) => (f.b.shMid.y - f.b.nose.y) / B.T)), ln = median(mid.map((f) => lean(f.b)));
+    const mid = fs.filter((f) => mv(f) >= 0.4); if (mid.length < 2) return unclear(this.key); const head = median(mid.map((f) => (f.b.shMid.y - f.b.nose.y) / B.T)), ln = median(mid.map((f) => lean(f.b)));
     checks.headUp = { pass: head >= th.headMin, value: head, target: `≥ ${th.headMin}`, unit: "" };
     checks.back = { pass: ln <= th.leanMax, value: ln, target: `≤ ${th.leanMax}°` };
     const rc = (f) => { const s = f.b[near(f.b)]; return ((s.wr.x - s.sh.x) * dir) / B.T; }, rf = mid.reduce((a, f) => (rc(f) > rc(a) ? f : a), mid[0]);

@@ -18,7 +18,7 @@ export function pick(n) { const s = $("vcSkill"); if ([...s.options].some((o) =>
 export const stop = () => { v.pause(); w.pause(); };
 const mineNotes = () => notes.filter((x) => x.who === (O.who() || "") && x.skill === cur().n);
 function fresh() {
-  const c = cur(); $("vcJudge").hidden = !(c.t && file); $("vcWhat").textContent = c.w || "카메라 판정도 받을 수 있는 기술이에요."; last = null; $("vcOut").textContent = ""; $("vcSelfOut").textContent = "";
+  const c = cur(); $("vcJudge").hidden = !(c.t && file); { const V = c.t ? O.view(c.t) : null; $("vcAngle").textContent = V && V[0] === "정면" ? `이 기술은 정면 ${V[1]}에서,` : `이 기술은 옆 ${V ? V[1] : "4~5m"}에서,`; } $("vcWhat").textContent = c.w || "카메라 판정도 받을 수 있는 기술이에요."; last = null; $("vcOut").textContent = ""; $("vcSelfOut").textContent = "";
   $("vcSelf").replaceChildren(...c.h.map((x, i) => { const r = el("div", "vc-row"), s = el("span", "", x); r.append(s); for (const [k, t] of [["o", "됐어요"], ["x", "아직"]]) { const l = el("label", "vc-" + k), b = document.createElement("input"); b.type = "radio"; b.name = "vc" + i; b.value = k; l.append(b, el("span", "", t)); r.append(l); } return r; })); history();
 }
 $("vcSkill").onchange = fresh;

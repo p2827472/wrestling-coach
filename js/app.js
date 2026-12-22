@@ -65,7 +65,7 @@ function show(name) {
   if (!navPop && name !== current) { try { history.pushState({ s: name }, ""); navDepth++; } catch {} }
   for (const [k, id] of Object.entries(SCREENS)) $(id).hidden = k !== name;
   if (current === "tools" && name !== "tools") stopMirror(); if (current === "compare" && name !== "compare") cmpStop();
-  $("siteNav").hidden = name === "practice" || name === "compare"; $("backFab").hidden = ["landing", "practice", "compare"].includes(name);
+  $("siteNav").hidden = name === "practice" || name === "compare"; $("backFab").hidden = name === "landing"; $("tabBar").hidden = name === "practice" || name === "compare"; { const on = { landing: "landing", course: "course", home: "course", coach: "coach", records: "records" }[name]; all("[data-nav]").forEach((b) => (b.closest("#tabBar, .nav-links") ? (b.dataset.nav === on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")) : 0)); }
   current = name; document.body.dataset.screen = document.documentElement.dataset.screen = name;
   if (name === "landing") renderSide(); if (name === "records") renderRecords(); if (name === "learn") renderLearn(); if (name === "course") Course.render(); if (current !== "course") Course.quiet(); if (name === "coach") Coach.open(); else Coach.stop(); if (name !== "practice") window.scrollTo(0, 0);
 }
@@ -77,21 +77,21 @@ document.addEventListener("click", (e) => {
   const cb = e.target.closest("[data-club]"); if (cb) { show("club"); segSet("clTabs", cb.dataset.club); Club.open(); Club.tab(cb.dataset.club); return; }
   const co = e.target.closest("[data-coach]"); if (co) { show("coach"); Coach.pick(co.dataset.coach); return; }
   const t = e.target.closest("[data-tool]"); if (t) { show("tools"); pickTool(t.dataset.tool); return; }
-  const c = e.target.closest(".pick-card[data-type], .qs-tile[data-type]"); if (c) { $("quickDlg").close(); openSetup(c.dataset.type); }
+  const c = e.target.closest(".pick-card[data-type], .qs-tile[data-type]"); if (c) { $("quickDlg").close(); state.course = false; openSetup(c.dataset.type); }
 });
 const pickTool = (t) => { segSet("toolTabs", t); $("toolMirror").hidden = t !== "mirror"; $("toolBoard").hidden = t !== "board"; $("toolRef").hidden = t !== "ref"; if (t !== "mirror") stopMirror(); if (t !== "ref") Referee.stopRef(); };
 Referee.setConfig(() => claudeCfg); Club.init({ players: () => records.classes, history: (n) => records.of(n), names: NAMES, go: (t) => { setType(t); show("home"); } }); segWire("clTabs", (t) => Club.tab(t));
 segWire("toolTabs", pickTool);
 $("navHome").onclick = $("fabHome").onclick = () => show("landing"); $("fabBack").onclick = () => (navDepth > 0 ? history.back() : show("landing"));
 Course.init({ who: () => state.cls, style: () => state.style, players: () => records.classes, setWho: (n) => { state.cls = n; remember(); renderClassSel(); }, addPlayer, history: (n) => records.of(n), go: (t) => { state.course = true; openSetup(t); }, coach: (n) => { show("coach"); Coach.pick(n); }, demo, names: NAMES, say: (x) => voice.say(x, true), beep: (f, d) => beep(f, d), awake: keepAwake });
-Coach.init({ who: () => state.cls, style: () => state.style, cfg: () => claudeCfg, judge: (t, f) => { setType(t); renderClassSel(); show("home"); startPractice("file", f); }, points: (t) => ACTS[t].checks.map((c) => ({ name: c.name, how: ACTS[t].corr[c.id].how, drill: ACTS[t].corr[c.id].drill })), skills: () => SKILLS[state.style], names: NAMES });
+Coach.init({ who: () => state.cls, style: () => state.style, cfg: () => claudeCfg, judge: (t, f) => { setType(t); renderClassSel(); show("home"); startPractice("file", f); }, points: (t) => ACTS[t].checks.map((c) => ({ name: c.name, how: ACTS[t].corr[c.id].how, drill: ACTS[t].corr[c.id].drill })), view: (t) => [info(t).view, info(t).cameraDistance], skills: () => SKILLS[state.style], names: NAMES });
 $("quickCourse").onclick = () => { $("quickDlg").close(); show("course"); };
-$("quickStart").onclick = () => $("quickDlg").showModal(); $("quickClose").onclick = () => $("quickDlg").close(); $("quickDlg").addEventListener("click", (e) => { if (e.target.id === "quickDlg") $("quickDlg").close(); });
+const openQuick = () => { Course.quick(); $("quickDlg").showModal(); $("quickDlg").querySelector(".dlg").scrollTop = 0; }; $("quickStart").onclick = openQuick; $("quickClose").onclick = () => $("quickDlg").close(); $("quickDlg").addEventListener("click", (e) => { if (e.target.id === "quickDlg") $("quickDlg").close(); });
 $("openCredits").onclick = () => $("creditsDlg").showModal();
 $("catChips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const s = b.dataset.sec; all("button", $("catChips")).forEach((x) => x.classList.toggle("on", x === b)); all("#landing .sec").forEach((d) => (d.hidden = s !== "all" && d.dataset.sec !== s)); all("#landing .why, #installBox").forEach((d) => (d.hidden = s !== "all")); });
 
 // ───────────────────── 시범 그림 · 배우기 ─────────────────────
-all("[data-demo]").forEach((b) => demo(b, b.dataset.demo, { dark: !!b.dataset.dark, ratio: b.closest(".qs-tile") ? 4 / 3 : 16 / 9, label: NAMES[b.dataset.demo] + " 시범 그림" }));
+all("[data-demo]").forEach((b) => demo(b, b.dataset.demo, { dark: !!b.dataset.dark, ratio: 16 / 9, label: NAMES[b.dataset.demo] + " 시범 그림" }));
 ["figSpeed", "learnSpeed"].forEach((id) => segWire(id, (v) => { setDemoSpeed(+v); segSet("figSpeed", v); segSet("learnSpeed", v); }));
 const points = (t) => ACTS[t].checks.map((c) => `<div><b>${esc(c.name)}</b><p>${esc(ACTS[t].corr[c.id].how)}</p></div>`).join("");
 const vidHtml = (L, btn) => L.map(([id, a, by, p]) => { const inner = `<i>▶</i><span><b>${esc(a)}</b><small>${esc(by)} · 볼 점: ${esc(p)}</small></span>`; return btn ? `<button data-yt="${id}">${inner}</button>` : `<a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">${inner}</a>`; }).join("");
@@ -133,7 +133,7 @@ function goNext() { // 카메라로 하던 중이면 카메라를 켠 채 바로
 $("nextSkill").onclick = goNext;
 function setType(t) {
   state.type = t; A = ACTS[t]; judge = A.judge; document.body.dataset.type = t; if (t === "react" || t === "sprawl") judge.reactMode = t === "react";
-  all(".typeName").forEach((e) => (e.textContent = NAMES[t])); demo($("setupFig"), t, { label: NAMES[t] + " 시범 그림" }); $("setupPoints").innerHTML = points(t);
+  all(".typeName").forEach((e) => (e.textContent = NAMES[t])); demo($("setupFig"), t, { label: NAMES[t] + " 시범 그림" }); $("setupPoints").innerHTML = points(t); $("setupTop").innerHTML = ACTS[t].checks.slice(0, 3).map((c) => `<li>${esc(ACTS[t].msgs[c.id].fix.replace("더 굽혀", "굽혀"))}</li>`).join(""); $("setupPlace").innerHTML = `기기를 <b>${info(t).view === "정면" ? "정면" : "옆"} ${esc(info(t).cameraDistance || "3~4m")}</b> 떨어진 곳에 세우고, 머리부터 발끝까지 나오게 서요. ${info(t).view === "정면" ? "발 너비와 팔꿈치는 앞에서 봐야 보여요." : "엉덩이 높이와 등은 옆에서 봐야 보여요."}`;
   state.tech = null; pickTech(0); $("setupVidH").hidden = !VIDEOS[t].length; $("setupVids").innerHTML = vidHtml(VIDEOS[t].slice(0, 3)); renderSkillBar();
 }
 function renderClassSel() {
@@ -172,7 +172,7 @@ function newRound() {
 let introT = [];
 function introStop() { introT.forEach(clearTimeout); introT = []; $("intro").hidden = true; state.wait = false; }
 function intro() {
-  introStop(); const T = state.tech, sec = CONFIG.introSeconds; state.wait = true; $("inStyle").textContent = STYLES[state.style]; $("inName").textContent = T[0]; $("inPt").textContent = T[1] + "점"; $("inNote").textContent = T[2]; $("intro").hidden = false; $("inCount").textContent = "";
+  introStop(); const T = state.tech, sec = CONFIG.introSeconds; state.wait = true; $("inStyle").textContent = STYLES[state.style]; $("inName").textContent = T[0]; $("inPt").textContent = T[1] + "점"; $("inPt").hidden = T[1] === "0"; $("inNote").textContent = T[2]; $("intro").hidden = false; $("inCount").textContent = "";
   voice.say(`${STYLES[state.style]}, ${T[0]}. ${T[1] === "0" ? "" : T[1].replace("~", "점에서 ").replace("0→", "막고 돌면 ") + "점"}`); const at = (s, f) => introT.push(setTimeout(f, s * 1000)); [3, 2, 1].forEach((n, i) => at(sec - 2.1 + i * 0.7, () => { $("inCount").textContent = n; beep(660, 0.08); })); at(sec, () => { introStop(); beep(1100, 0.2); judge.reset(); });
 }
 $("intro").onclick = () => { if (state.wait) { introStop(); judge.reset(); } };
@@ -258,7 +258,7 @@ function updateCounter() {
   if (isSec(state.type)) { L.textContent = "버틴 시간"; N.textContent = `${judge.count}초`; $("counter").textContent = `좋은 묶음 ${s.passes}/${s.count}` + (state.source === "file" ? "" : ` · ${rounds()}묶음 한 판`) + (state.type === "step" ? ` · 신호 ${judge.cues.hit}/${judge.cues.n}` : ""); return; }
   L.textContent = "자세 통과"; N.textContent = `${s.passes} / ${s.count}`; const st = judge.stats && judge.stats(); $("counter").textContent = `${s.count}${state.source === "file" ? "번" : " / " + rounds() + "번"}` + (st ? ` · 평균 ${st.reactAvg}초` : "");
 }
-function updateWhoChip() { $("whoChip").textContent = (state.cls || "연습") + " · " + STYLES[state.style] + " " + (state.tech ? `${state.tech[0]} (${state.tech[1]}점)` : NAMES[state.type]); }
+function updateWhoChip() { $("whoChip").textContent = (state.cls || "연습") + " · " + STYLES[state.style] + " " + (state.tech ? `${state.tech[0]}${state.tech[1] === "0" ? "" : ` (${state.tech[1]}점)`}` : NAMES[state.type]); }
 // 집중 과제
 function offerFocus(id) {
   const name = A.checks.find((c) => c.id === id).name;
@@ -288,7 +288,7 @@ function handleFocus(r, t) {
   if (c.pass) { f.passed++; text = `${A.msgs[f.id].good}!`; }
   else { text = A.msgs[f.id].fix; highlightCheck(f.id, t); showFix(r, f.id); }
   if (f.done >= CONFIG.feedback.focusReps) {
-    text += ` 집중 과제 끝! (${f.passed}/${f.done}) 이제 다시 한 판 이어서 해요`;
+    text += ` ${f.done}번 중 ${f.passed}번 됐어요.${f.before != null ? ` 고치기 전 ${f.before}%, 지금 ${Math.round((f.passed / f.done) * 100)}%.` : ""} 이제 한 판을 이어서 해요`;
     state.focus = null;
   }
   showAdvice(text, c.pass ? "good" : "fix");
@@ -330,12 +330,12 @@ function bones(c, l, W, H, mir, mk = {}) {
 let R = null;
 function showResult() {
   const s = session.summary(A.msgs), T = info(), st = judge.stats ? judge.stats() : null, d = $("resultCard"), sec = isSec(state.type);
-  $("resultTech").textContent = `${STYLES[state.style]} · ${state.tech[0]} · ${state.tech[1]}점 기술`; $("resultTitle").textContent = state.source === "file" ? `${T.name} 영상 분석 결과` : s.cleared ? `${T.badge}! 🎉` : `${T.name} 한 판 끝!`; $("badgeName").textContent = T.badge; $("badge").hidden = !s.cleared || state.source === "file";
+  $("resultTech").textContent = `${STYLES[state.style]} · ${state.tech[0]}${state.tech[1] === "0" ? "" : ` · ${state.tech[1]}점 기술`}`; $("resultTitle").textContent = state.source === "file" ? `${T.name} 영상 분석 결과` : s.cleared ? `${T.badge}! 🎉` : `${T.name} 한 판 끝!`; $("badgeName").textContent = T.badge; $("badge").hidden = !s.cleared || state.source === "file";
   $("resultBig").innerHTML = (sec ? `바른 자세 <b>${judge.count}</b>초 · ` : "") + `${sec ? "좋은 묶음" : "자세"} <span>${s.passes}</span> / ${s.attempts}${sec ? "" : " 통과"}`;
   const act = state.type === "react" && st ? ["반응 시간", `평균 ${st.reactAvg}초 · 최고 ${st.reactBest}초`, "카메라가 늦게 잡는 만큼 실제보다 조금 길 수 있어요. 내 기록끼리 비교해요"] : state.type === "step" && st.cueN ? ["신호 성공", `${st.cueHit} / ${st.cueN}`, "신호가 나온 뒤 제대로 움직인 횟수"] : null; $("resultActCard").hidden = !act; if (act) { $("resultActTitle").textContent = act[0]; $("resultAct").textContent = act[1]; $("resultActSub").textContent = act[2]; }
   $("resultGood").textContent = s.good; $("resultFixCard").hidden = !s.fix; $("resultFix").textContent = s.fix || ""; $("resultHow").textContent = s.fixId ? A.corr[s.fixId].how : ""; $("resultStreak").textContent = s.best >= 2 ? `가장 길게 이어진 별 3개: ${s.best}번` : "";
   d.querySelector("button[value=again]").textContent = state.source === "file" ? "다시 분석" : "한 판 더";
-  d.returnValue = ""; d.onclose = () => { const v = d.returnValue; if (v === "home") goHome(); else if (v === "course") { goHome(); show("course"); } else if (v === "next") goNext(); else if (v === "compare") openCompare(session.results.reduce((a, r) => (r.stars < a.stars ? r : a)), false); else if (state.source === "file") startPractice("file", state.lastFile); else { newRound(); intro(); } };
+  { const f = !!s.fixId; $("resultRetry").hidden = !f; $("resultRetry").textContent = state.source === "file" ? "고쳐서 다시 찍기" : `이것만 고쳐서 ${CONFIG.feedback.focusReps}번 더`; $("resultNext").classList.toggle("primary", !f); } d.returnValue = ""; d.onclose = () => { const v = d.returnValue; if (v === "home") goHome(); else if (v === "fix") { if (state.source === "file") { goHome(); if (state.course) show("home"); $("startBtn").scrollIntoView({ block: "center" }); return; } const id = s.fixId, rw = R && R.rows.find((x) => x.id === id); newRound(); state.focus = { id, done: 0, passed: 0, before: rw ? rw.rate : null }; updateFocusBanner(); intro(); } else if (v === "course") { goHome(); show("course"); } else if (v === "next") goNext(); else if (v === "compare") openCompare(session.results.reduce((a, r) => (r.stars < a.stars ? r : a)), false); else if (state.source === "file") startPractice("file", state.lastFile); else { newRound(); intro(); } };
   renderFeedback(); const cp = Course.result(state.type, s.passes, s.attempts, isSec(state.type) ? judge.count : session.count); $("resultCourse").hidden = !(cp || state.course); $("resultCourse").classList.toggle("ok", !!(cp && cp.now)); $("resultCourseT").textContent = cp ? cp.text : ""; const ok = saveRecord(); $("savedNote").className = "saved-note" + (ok ? "" : " off"); $("savedNote").textContent = ok ? `${state.cls} 선수 기록에 저장했어요` : "선수를 고르지 않아 저장하지 않았어요"; if (s.cleared && state.source !== "file") voice.say(`${T.badge}!`); d.showModal();
 }
 function renderFeedback() {
@@ -607,7 +607,7 @@ function renderSide() {
   Course.band(); const c = state.cls || records.classes[0] || "", G = CONFIG.challenge; $("sideCls").textContent = c ? clsName(c) : ""; if (!c) $("sideChallenge").innerHTML = `<p class="side-empty">선수를 고르고 연습하면 쌓여요.</p>`; else { const d = records.challenge(c, G.days); $("sideChallenge").innerHTML = GOALS.filter(([k]) => SKILLS[state.style].includes(k)).map(([k, n]) => `<div class="sc-row"><span>${n}</span><i><b style="width:${Math.min(100, (d[k] / G[k]) * 100)}%"></b></i><em>${d[k]}/${G[k]}</em></div>`).join(""); }
   const L = [...records.db.records].sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, 4); $("sideRecent").innerHTML = L.map((r) => `<li><b>${esc(r.cls)}</b> ${NAMES[r.type]} ${r.pass}/${r.n}<small>${esc(r.at.slice(5, 16))}</small></li>`).join("") || `<li class="side-empty">아직 기록이 없어요</li>`;
 }
-const Q = ["매트에서 흘린 땀은 매트가 기억한다.", "넘어지는 법을 아는 사람이 다시 일어난다.", "가장 낮은 자세가 가장 강한 자세다.", "한 번 더. 딱 한 번만 더.", "짝을 지켜 주는 사람이 진짜 강한 사람이다."]; let qi = 0, si = 0;
+const Q = ["매트에서 흘린 땀은 매트가 기억한다.", "넘어지는 법을 아는 사람이 다시 일어난다.", "균형 잡힌 자세가 가장 빠르다.", "한 번 더. 딱 한 번만 더.", "짝을 지켜 주는 사람이 진짜 강한 사람이다."]; let qi = 0, si = 0;
 function nextSlide() { const s = all(".cs-slide", $("show")), ok = (x) => SKILLS[state.style].includes(x.querySelector(".fig").dataset.demo); s[si].classList.remove("on"); do si = (si + 1) % s.length; while (!ok(s[si])); s[si].classList.add("on"); }
 setInterval(() => { if (current !== "landing" || document.hidden) return; qi = (qi + 1) % Q.length; $("heroQuoteText").textContent = Q[qi]; nextSlide(); }, 5000);
 $("show").onclick = () => { nextSlide(); };
@@ -630,7 +630,7 @@ const imgs = all("#cnStill img", sp);
     requestAnimationFrame(draw); }; if (!calm) requestAnimationFrame(draw);
   tick();
   const end = (then) => { if (gone) return; gone = true; sp.classList.add("out"); document.body.classList.remove("splash-on"); setTimeout(() => sp.remove(), 450); if (then) then(); };
-  $("splashGo").onclick = () => { unlockAudio(); whistle(); end(() => $("quickDlg").showModal()); }; $("splashHome").onclick = () => { unlockAudio(); end(); };
+  $("splashGo").onclick = () => { unlockAudio(); whistle(); end(openQuick); }; $("splashHome").onclick = () => { unlockAudio(); end(); };
 })();
 function whistle() { try { const t = audioCtx.currentTime, o = audioCtx.createOscillator(), l = audioCtx.createOscillator(), lg = audioCtx.createGain(), g = audioCtx.createGain(); o.type = "triangle"; o.frequency.value = 2350; l.frequency.value = 32; lg.gain.value = 130; l.connect(lg).connect(o.frequency); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.12, t + 0.02); g.gain.setValueAtTime(0.12, t + 0.26); g.gain.linearRampToValueAtTime(0.0001, t + 0.33); o.connect(g).connect(audioCtx.destination); o.start(t); l.start(t); o.stop(t + 0.35); l.stop(t + 0.35); } catch {} }
 function thud() { try { const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.25); g.gain.setValueAtTime(0.8, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4); o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.42); } catch {} }

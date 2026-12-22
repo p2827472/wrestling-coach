@@ -108,7 +108,7 @@ export function runLoop(video, landmarker, onFrame, timeFn = null) {
       } catch (e) {
         console.warn("관절 인식 오류", e);
       }
-      onFrame(people, timeFn ? timeFn() : ts / 1000);
+      try { onFrame(people, timeFn ? timeFn() : ts / 1000); } catch (e) { console.warn("한 장면을 건너뜀", e); } // 한 장면의 오류로 연습이 멈추지 않게
     }
     schedule();
   };
