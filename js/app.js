@@ -13,7 +13,7 @@ import { oneLine, Voice, Session } from "./feedback.js";
 import { drawFixCard, drawPicture } from "./correct.js";
 import { ClipBuffer, shots } from "./clip.js";
 import { Solid, FEATS, series, compare, packRef, setReport, facing } from "./deep.js";
-import { demo, wrestler, joints, poseAt, setDemoSpeed } from "./figure.js";
+import { demo, wrestler, joints, poseAt, setDemoSpeed, wakeDemos } from "./figure.js";
 import { Records, TYPES, NAMES, isSec, clsName, score, repText } from "./records.js";
 import { drawBars, drawTrend } from "./charts.js";
 import { buildReport, praises, asText } from "./report.js";
@@ -135,7 +135,7 @@ const nextType = () => { const L = SKILLS[state.style], i = L.indexOf(state.type
 function renderSkillBar() {
   const L = SKILLS[state.style], n = nextType(), first = n === L[0], word = first ? `처음부터: ${NAMES[n]}` : `다음 기술: ${NAMES[n]}`;
   $("skillBar").innerHTML = L.map((t, i) => `<button data-t="${t}" class="${t === state.type ? "on" : ""}"${t === state.type ? ' aria-current="true"' : ""}><i>${i + 1}</i>${NAMES[t]}</button>`).join("");
-  $("nextSkill").textContent = $("resultNext").textContent = $("setupNext").textContent = word + " →"; const on = $("skillBar").querySelector(".on"); if (on) $("skillBar").scrollLeft = on.offsetLeft - $("skillBar").clientWidth / 2 + on.clientWidth / 2;
+  $("nextSkill").textContent = $("resultNext").textContent = $("setupNext").textContent = word + " →"; const on = $("skillBar").querySelector(".on"); if (on) requestAnimationFrame(() => { $("skillBar").scrollLeft = on.offsetLeft - $("skillBar").clientWidth / 2 + on.clientWidth / 2; });
 }
 $("skillBar").onclick = (e) => { const b = e.target.closest("button"); if (b) openSetup(b.dataset.t); };
 $("setupNext").onclick = () => openSetup(nextType());
@@ -237,7 +237,7 @@ function onFrame(people, t) {
   clip.push(v, l, t, raw && raw.world);
   const now = performance.now(); if (state.lastWall) { const f = 1000 / Math.max(1, now - state.lastWall); state.fps = state.fps ? state.fps * 0.9 + f * 0.1 : f; } state.lastWall = now; state.slowSince = state.fps && state.fps < CONFIG.camera.slowFps ? state.slowSince || now : 0;
   const g = $("guide"), idle = judge.phase === "idle";
-  if (idle) { const p = A.position(l, asp); let msg = p.msg, ok = p.ok; if (state.type === "standup" && raw) { ok = true; msg = "손과 무릎을 매트에 대고 잠깐 멈춰요"; } if (state.source === "camera" && state.slowSince && now - state.slowSince > 3000) { msg = "기기가 느려요 — 설정에서 관절 인식을 '빠르게'로 해 보세요"; ok = false; } g.textContent = msg; g.classList.toggle("ok", ok); g.hidden = !!(state.big && ok); } else g.hidden = true;
+  if (idle) { const p = A.position(l, asp); let msg = p.msg, ok = p.ok; if (state.type === "standup" && raw) { ok = true; msg = "손과 무릎을 매트에 대고 잠깐 멈춰요"; } if (state.source === "camera" && state.slowSince && now - state.slowSince > 3000) { msg = state.model === "lite" ? "기기가 느려요 — 다른 앱을 닫고 다시 해 보세요" : "기기가 느려요 — 설정에서 관절 인식을 '빠르게'로 해 보세요"; ok = false; } g.textContent = msg; g.classList.toggle("ok", ok); g.hidden = !!(state.big && ok); } else g.hidden = true;
   const prev = judge.phase, live = !state.wait && !document.querySelector("dialog[open]") && (state.source === "file" || !session.done), r = live ? judge.update(t, m) : null;
   if (judge.phase !== prev) { setPhase(judge.phase); if (judge.phase === "ready") { beep(988, 0.08); hideFix(); } }
   if (state.source === "camera" && live) { if (state.type === "react") sigTick(t); if (state.type === "step") cueTick(t); }
@@ -542,6 +542,7 @@ $("mirrorBtn").onclick = () => { state.mirror = !state.mirror; $("mirrorBtn").cl
 $("bigBtn").onclick = () => { state.big = !state.big; document.body.classList.toggle("big", state.big); $("bigBtn").classList.toggle("on", state.big); };
 // 전체 화면 (아이패드 사파리는 webkit 이름)
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+if (!$("practice").requestFullscreen && !$("practice").webkitRequestFullscreen) $("fullBtn").hidden = true; // 아이폰은 전체 화면 단추를 쓸 수 없음
 $("fullBtn").onclick = async () => {
   const el = $("practice");
   try {
@@ -576,7 +577,7 @@ function unlockAudio() {
 
 // 패드를 세로로 세웠으면 가로 안내
 function orientationTip() {
-  if (window.innerHeight > window.innerWidth && window.innerWidth >= 600) showAdvice("패드를 가로로 돌리면 더 넓게 보여요", "neutral");
+  if (window.innerHeight > window.innerWidth && window.innerWidth >= 600) showAdvice("태블릿을 가로로 돌리면 더 넓게 보여요", "neutral");
 }
 window.addEventListener("orientationchange", () => { if (current === "practice") setTimeout(orientationTip, 400); });
 
@@ -658,7 +659,7 @@ const imgs = all("#cnStill img", sp);
   // 영상이 실제로 돌면 영상 시각에, 막혀 있으면 시계에 맞춰 장면을 넘김
   const t0 = performance.now(); let seen = 0, moved = -1e9; const tick = () => { if (gone) return; const now = performance.now(); if (v.currentTime !== seen) { seen = v.currentTime; moved = now; } const film = !calm && now - moved < 700 && v.readyState > 1; $("cnFilm").classList.toggle("on", film); const s = film ? seen : ((now - t0) / 1000) % 11.8; setScene(s < CUT[1] ? 0 : s < CUT[2] ? 1 : 2); setTimeout(tick, 100); };
   tick();
-  const end = (then) => { if (gone) return; gone = true; sp.classList.add("out"); document.body.classList.remove("splash-on"); setTimeout(() => sp.remove(), 450); if (then) then(); };
+  const end = (then) => { if (gone) return; gone = true; sp.classList.add("out"); document.body.classList.remove("splash-on"); wakeDemos(); v.pause(); setTimeout(() => sp.remove(), 450); if (then) then(); };
   $("splashGo").onclick = () => { unlockAudio(); whistle(); end(openQuick); }; $("splashHome").onclick = () => { unlockAudio(); end(); };
 })();
 function whistle() { try { const t = audioCtx.currentTime, o = audioCtx.createOscillator(), l = audioCtx.createOscillator(), lg = audioCtx.createGain(), g = audioCtx.createGain(); o.type = "triangle"; o.frequency.value = 2350; l.frequency.value = 32; lg.gain.value = 130; l.connect(lg).connect(o.frequency); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.12, t + 0.02); g.gain.setValueAtTime(0.12, t + 0.26); g.gain.linearRampToValueAtTime(0.0001, t + 0.33); o.connect(g).connect(audioCtx.destination); o.start(t); l.start(t); o.stop(t + 0.35); l.stop(t + 0.35); } catch {} }

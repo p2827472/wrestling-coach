@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AI코치 레슬링 기본기술 연습</title>
 <meta name="claude:search" content="레슬링 기본자세·신호 스텝·태클 들어가기·스프롤·반응 스프롤·파테르 일어나기를 카메라나 찍은 영상으로 판정하는 훈련용 웹앱입니다. 방금 한 동작을 내 영상으로 천천히 다시 보며 시범과 나란히 놓고 고칩니다. 늦게 보기 거울, 스파링 점수판, 선수별 기록이 있습니다. 어두운 매트 배경에 빨간 선수가 움직이는 화면입니다.">
-<meta name="description" content="패드 카메라 하나로 레슬링 기본자세·태클·스프롤 자세를 짚어 주는 훈련 도구">
+<meta name="description" content="휴대폰이나 태블릿 카메라 하나로 레슬링 기본자세·태클·스프롤 자세를 짚어 주는 훈련 도구">
 <meta name="theme-color" content="#002f87">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/wrestling.css">
 <link rel="stylesheet" href="css/federation.css">
+<link rel="stylesheet" href="css/device.css">
 </head>
 <body>
 <div id="splash" class="splash wr-splash cine gold" role="dialog" aria-label="시작 화면">
@@ -47,7 +48,7 @@
       <span class="h3-chip">우리 팀 AI 레슬링 코치</span>
       <h1>오늘,<br><span class="hl">더 낮게.</span></h1>
       <p class="h3-quote" id="heroQuote"><span id="heroQuoteText">매트에서 흘린 땀은 매트가 기억한다.</span></p>
-      <p class="lead">패드 카메라로 자세를 바로 짚어 주고, 방금 한 동작을 내 영상으로 다시 보며 고쳐요.</p>
+      <p class="lead">휴대폰이나 태블릿 카메라로 자세를 바로 짚어 주고, 방금 한 동작을 내 영상으로 다시 보며 고쳐요.</p>
       <div class="hero-actions"><button class="hb primary" id="quickStart">지금 바로 시작</button></div>
     </div>
     <div class="h3-scene"><div class="court-show" id="show" aria-label="기술 시범 그림 넘김"><figure class="cs-slide ph on"><img src="media/scene-grip.jpg" alt="두 선수가 목덜미와 손목을 잡고 겨루는 모습"><figcaption><b>먼저 잡는 사람이 이긴다</b><span>손싸움</span></figcaption></figure><figure class="cs-slide ph"><img src="media/scene-dawn.jpg" alt="새벽 체육관 매트에 선 선수의 뒷모습"><figcaption><b>버티는 힘은 매일 자란다</b><span>체력</span></figcaption></figure><figure class="cs-slide ph"><img src="media/scene-medal.jpg" alt="시상대에서 금메달을 쥔 선수"><figcaption><b>다음은 우리 차례</b><span>소년체전</span></figcaption></figure></div></div>
@@ -64,7 +65,7 @@
   </aside>
   <div id="inAppWarn" class="warn-box" hidden><p>지금 앱 안의 브라우저(카카오톡 등)로 열려 있어 카메라가 안 될 수 있어요. 크롬이나 사파리에서 열어 주세요.</p><div class="row"><button id="inAppOpen" class="btn primary small">다른 브라우저로 열기</button><button id="inAppCopy" class="btn ghost small">주소 복사</button></div></div>
   <div class="sec" data-sec="more" id="moreTools"><h3 class="pick-sub">도구와 배우기 <small>필요할 때 꺼내 써요</small></h3><div class="know-grid"><button class="know-card" data-next><span class="kc-icon">🧭</span><span><b>이럴 땐 이렇게</b><small>막혔을 때 다음 한 수. 상대가 어떻게 나오는지 골라요</small></span><span class="vb-go">→</span></button><button class="know-card" data-legends><span class="kc-icon">🥇</span><span><b>챔피언의 주특기</b><small>김현우 · 심권호 · 버로스 · 요시다… 무엇이 달랐을까</small></span><span class="vb-go">→</span></button><button class="know-card" data-nav="fit"><span class="kc-icon">💪</span><span><b>체력 훈련</b><small>당기는 힘 · 다리 · 몸통과 목 · 경기 체력을 소리로 이끌어 줘요</small></span><span class="vb-go">→</span></button><button class="know-card rules" data-tool="mirror"><span class="kc-icon">⏪</span><span><b>늦게 보기 거울</b><small>3·5·10초 늦게 보여 줘요. 동작을 끝내고 고개만 들면 방금 내 모습이 나와요</small></span><span class="vb-go">→</span></button><button class="know-card" data-club="body"><span class="kc-icon">📒</span><span><b>몸 상태·훈련량</b><small>운동 전 30초 점검, 힘든 정도와 시간으로 훈련량을 봐요</small></span><span class="vb-go">→</span></button><button class="know-card" data-club="timer"><span class="kc-icon">⏱️</span><span><b>훈련 타이머</b><small>시합 그대로 2분 두 번, 스파링, 짧고 세게</small></span><span class="vb-go">→</span></button><button class="know-card sports" data-tool="board"><span class="kc-icon">🔴</span><span><b>스파링 점수판</b><small>시계와 점수, 어떤 기술로 땄는지까지. 기다리는 학생이 기록해요</small></span><span class="vb-go">→</span></button><button class="know-card" data-club="weak"><span class="kc-icon">🎯</span><span><b>내 약점</b><small>경기에서 잃은 점수로 오늘 할 연습을 골라 줘요</small></span><span class="vb-go">→</span></button><button class="know-card rules" data-nav="learn"><span class="kc-icon">🤼</span><span><b>기술 배우기</b><small>시범 그림 · 실제 영상 · 기술 14가지와 점수 · 경기 흐름</small></span><span class="vb-go">→</span></button><button class="know-card sports" data-nav="rules"><span class="kc-icon">📏</span><span><b>규칙과 안전 · 예절</b><small>점수 · 이기는 방법 · 하면 안 되는 기술 · 매트 약속</small></span><span class="vb-go">→</span></button><button class="know-card" data-club="safe"><span class="kc-icon">🩹</span><span><b>다치지 않기</b><small>머리 부딪혔을 때 · 피부 병 · 몸무게</small></span><span class="vb-go">→</span></button><button class="know-card" data-club="quiz"><span class="kc-icon">❓</span><span><b>심판 퀴즈</b><small>이럴 땐 몇 점? 10문제</small></span><span class="vb-go">→</span></button><button class="know-card" data-match><span class="kc-icon">🎞️</span><span><b>경기 돌아보기</b><small>장면 세 개를 고르고 다음 훈련을 정해요</small></span><span class="vb-go">→</span></button><button class="know-card" data-tool="ref"><span class="kc-icon">⚖️</span><span><b>경기 장면 도우미</b><small>경기 장면을 다시 볼 때 참고하는 보조 도구예요. 공식 판정이 아니에요</small></span><span class="vb-go">→</span></button></div></div>
-  <details class="panel install" id="installBox"><summary><b>패드에서 앱처럼 쓰기</b> <span class="muted">홈 화면에 추가하면 크게 열려요</span></summary><div class="install-body"><div><b>아이패드 (사파리)</b><ol class="help"><li>공유 단추를 눌러요</li><li><b>홈 화면에 추가</b> → <b>추가</b></li></ol></div><div><b>갤럭시탭 (크롬)</b><ol class="help"><li>오른쪽 위 <b>⋮</b>를 눌러요</li><li><b>홈 화면에 추가</b> → <b>추가</b></li></ol></div></div></details>
+  <details class="panel install" id="installBox"><summary><b>휴대폰·태블릿에서 앱처럼 쓰기</b> <span class="muted">홈 화면에 추가하면 크게 열려요</span></summary><div class="install-body"><div><b>아이패드 (사파리)</b><ol class="help"><li>공유 단추를 눌러요</li><li><b>홈 화면에 추가</b> → <b>추가</b></li></ol></div><div><b>갤럭시탭 (크롬)</b><ol class="help"><li>오른쪽 위 <b>⋮</b>를 눌러요</li><li><b>홈 화면에 추가</b> → <b>추가</b></li></ol></div></div></details>
   <p class="muted center">카메라 영상은 이 기기 안에서만 처리해요. ‘클로드 피드백’을 누를 때만 사진 몇 장이 나가요.</p>
   <footer class="hommage"><p class="hm-sub">화면의 색과 배치는 대한레슬링협회 누리집을 참고했습니다. 협회의 공식 앱은 아닙니다.<br>‘AI코치 농구 기본기술 연습’의 화면 틀을 바탕으로, 레슬링 판정과 도구를 새로 만들었습니다.<br>그 농구 앱은 박진철 선생님(음악적체육인)의 <a href="https://musicalpe.github.io/apps/" target="_blank" rel="noopener">체육 앱 모음</a>에서 출발했습니다. 감사합니다.</p><p class="hm-legal">학교 훈련·수업용 비영리 앱 · 시험판 · <button type="button" id="openCredits" class="link-btn">출처와 근거 보기</button></p></footer>
 </section>
@@ -278,7 +279,7 @@
     <span class="seg small file-only" id="vidSpeed"><button data-v="1">보통</button><button data-v="0.5">0.5배</button></span>
     <button id="cmpBtn" class="btn primary" disabled>🎞 내 영상 보며 고치기</button>
     <button id="claudeBtn" class="btn claude-btn">🤖 클로드 피드백</button>
-    <button id="openSettings2" class="btn ghost">⚙️ 설정</button>
+    <button id="openSettings2" class="btn ghost" aria-label="설정">⚙️<span class="wide">&nbsp;설정</span></button>
   </div>
 
   <!-- 선생님 모드: 마지막 동작 판정 값 -->

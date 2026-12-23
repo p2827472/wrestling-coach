@@ -70,7 +70,7 @@ export async function startCamera(video, facing, cfg) {
     throw new Error("NO_CAMERA_API");
   }
   currentStream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: facing, width: { ideal: cfg.camera.width }, height: { ideal: cfg.camera.height } },
+    video: { facingMode: facing, width: { ideal: cfg.camera.width }, height: { ideal: cfg.camera.height }, frameRate: { ideal: 30, max: 30 } },
     audio: false,
   });
   video.srcObject = currentStream;

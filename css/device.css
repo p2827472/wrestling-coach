@@ -1,0 +1,45 @@
+/* ── 휴대폰·태블릿 맞춤 ──────────────────────────────── */
+/* 화면이 파인 휴대폰: 글자와 단추가 가려지지 않게 */
+body { -webkit-tap-highlight-color: transparent; }
+body:not([data-screen="practice"]) { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.site-nav { padding-top: env(safe-area-inset-top); }
+.cn-body { left: max(clamp(20px, 6vw, 96px), calc(env(safe-area-inset-left) + 14px)); right: max(20px, env(safe-area-inset-right)); bottom: max(7vh, 32px, calc(env(safe-area-inset-bottom) + 16px)); }
+#practice { padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); background: #0d1117; }
+#practice .bar { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+/* 휴대폰에서 글 쓰는 칸을 눌러도 화면이 저절로 커지지 않게 */
+@media (max-width: 1100px) { input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(16px, 1em) !important; } }
+@media (hover: none) { .btn:active, .hb:active, .tool:active, .pick-card:active, .qs-tile:active, .qs-first:active, .tab-bar button:active { opacity: .72; } }
+
+/* 휴대폰 세로: 카메라 화면 */
+@media (max-width: 600px) and (orientation: portrait) {
+  .hud-top { gap: 6px; } .hud-top .chip { font-size: .84rem; padding: 5px 10px; }
+  #whoChip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .guide { top: 84px; left: 10px; right: 64px; max-width: none; width: fit-content; transform: none; text-align: left; font-size: 1.02rem; padding: 9px 14px; line-height: 1.35; word-break: keep-all; }
+  .big-score { top: 160px; left: 10px; } .stars { top: 236px; } .focus-banner { top: 160px; left: 112px; right: 64px; transform: none; font-size: .92rem; }
+  #practice .bar { gap: 6px; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); max-height: none; }
+  #practice .bar .btn { font-size: .86rem; padding: 6px 8px; min-height: 46px; white-space: nowrap; }
+  #openSettings2 { flex: 0 0 46px !important; }
+}
+@media (max-width: 760px) { #openSettings2 .wide { display: none; } }
+
+/* 휴대폰 가로: 위아래 메뉴를 얇게, 카메라는 넓게 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .site-nav, body[data-screen="landing"] .site-nav { min-height: 46px; } .site-nav .brand { padding-top: 2px; padding-bottom: 2px; }
+  .tab-bar button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 4px; } .tab-bar i { font-size: 1.05rem; }
+  body:not([data-screen="practice"]):not([data-screen="compare"]) { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+  .skill-bar { top: 46px; }
+  .screen:not(#landing):not(#practice) { padding-top: 0; } .screen:not(#landing) h1, .screen:not(#landing) h2:first-child { margin-top: 8px; }
+  .hero.hero2.hero3 { padding: 18px 0 26px; margin-bottom: 26px; } .hero.hero3 h1 { font-size: 2.5rem; }
+  .hero.hero2.hero3 .h3-grid { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 20px; } .h3-scene { order: 0; }
+  #quickDlg { border-radius: 20px; } #quickDlg .dlg { max-height: 100dvh; padding: 12px 18px 18px; gap: 10px; }
+  .qs-head h2 { font-size: 1.3rem; } .qs-x { width: 44px; height: 44px; }
+  .qs-first { aspect-ratio: auto; height: 132px; } .qs-first b { font-size: 1.4rem; } .qs-first em { padding: 9px 20px; margin-top: 4px; }
+  .dlg { max-height: 94dvh; }
+  #practice .bar { flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); scrollbar-width: none; }
+  #practice .bar .btn { flex: 1 0 auto; min-height: 44px; font-size: .86rem; padding: 4px 10px; white-space: nowrap; }
+  #openSettings2 { flex: 0 0 46px !important; } #openSettings2 .wide { display: none; }
+  .cam-tools { display: grid; grid-template-columns: 44px 44px; } .tool { width: 44px; min-height: 44px; justify-content: center; } .tool span { display: none; }
+  .hud-top { right: 112px; } .hud-top .chip { font-size: .84rem; padding: 5px 10px; }
+  .guide { top: 48px; font-size: 1.02rem; padding: 8px 14px; max-width: calc(100% - 240px); } .big-score { top: 48px; } .stars { top: 124px; } .focus-banner { top: 94px; max-width: calc(100% - 240px); }
+  .advice { font-size: 1.35rem; padding: 10px 14px; bottom: 10px; } .fix-card, .diag { right: 112px; }
+}

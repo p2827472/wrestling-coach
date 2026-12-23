@@ -128,14 +128,18 @@ const io = typeof IntersectionObserver === "undefined" ? null : new Intersection
 // 사람 모습의 애니메이션 (media/이름.mp4). 못 열면 아래의 그림이 그대로 보임
 const vids = new Set();
 export const setDemoSpeed = (v) => { speed = v; for (const x of vids) x.playbackRate = v; };
-const vio = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((es) => es.forEach((e) => { const v = e.target; if (!v.isConnected) return; if (e.isIntersecting && !calm()) v.play().catch(() => {}); else v.pause(); }), { rootMargin: "120px" });
+const vio = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver((es) => es.forEach((e) => { const v = e.target; if (!v.isConnected) return; v._near = e.isIntersecting; run(v); }), { rootMargin: "120px" });
+// 영상은 화면 가까이 왔을 때만 받음 (휴대폰 데이터와 속도). 첫 화면이 떠 있는 동안에는 받지 않음
+const held = () => document.body.classList.contains("splash-on");
+function run(v) { if (!v._near || held()) return v.pause(); if (!v.src) { v.src = v._src; v.playbackRate = speed; } if (!calm()) v.play().catch(() => {}); }
+export const wakeDemos = () => { for (const v of vids) if (v.isConnected) run(v); };
 function film(box, svg, a, id, label) {
   for (const x of vids) if (!x.isConnected) { vids.delete(x); if (vio) vio.unobserve(x); }
-  const v = document.createElement("video"); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "auto", poster: `media/${id}.jpg`, src: `media/${id}.mp4` });
+  const v = document.createElement("video"); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "auto", poster: `media/${id}.jpg` }); v._src = `media/${id}.mp4`;
   v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("role", "img"); v.setAttribute("aria-label", label); v.className = "demo-film"; v.tabIndex = -1;
   v.addEventListener("loadeddata", () => { if (!v.isConnected) return; live.delete(a); svg.remove(); v.playbackRate = speed; });
   v.addEventListener("error", () => { v.remove(); vids.delete(v); });
-  vids.add(v); box.appendChild(v); if (vio) vio.observe(v); else if (!calm()) v.play().catch(() => {});
+  vids.add(v); box.appendChild(v); if (vio) vio.observe(v); else { v._near = true; run(v); }
 }
 
 // 상자 안에 시범 그림을 넣음. opt: { dark, ratio(가로/세로), label }
