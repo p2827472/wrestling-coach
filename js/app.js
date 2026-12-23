@@ -13,6 +13,7 @@ import { oneLine, Voice, Session } from "./feedback.js";
 import { drawFixCard, drawPicture } from "./correct.js";
 import { ClipBuffer, shots } from "./clip.js";
 import { Solid, FEATS, series, compare, packRef, setReport, facing } from "./deep.js";
+import { openTv, stopTv } from "./tv.js";
 import { demo, wrestler, joints, poseAt, setDemoSpeed, wakeDemos } from "./figure.js";
 import { Records, TYPES, NAMES, isSec, clsName, score, repText } from "./records.js";
 import { drawBars, drawTrend } from "./charts.js";
@@ -63,21 +64,22 @@ const segWire = (id, fn) => $(id).addEventListener("click", (e) => { const b = e
 const segSet = (id, v) => all("button", $(id)).forEach((x) => x.classList.toggle("on", (x.dataset.v ?? x.dataset.t ?? x.dataset.level) === v));
 
 // ───────────────────── 화면 이동 ─────────────────────
-const SCREENS = { landing: "landing", home: "home", practice: "practice", compare: "compareScr", learn: "learnScr", rules: "rulesScr", tools: "toolsScr", records: "recordsScr", club: "clubScr", course: "courseScr", coach: "coachScr", fit: "fitScr" };
+const SCREENS = { landing: "landing", home: "home", practice: "practice", compare: "compareScr", learn: "learnScr", rules: "rulesScr", tv: "tvScr", tools: "toolsScr", records: "recordsScr", club: "clubScr", course: "courseScr", coach: "coachScr", fit: "fitScr" };
 let current = "landing", navPop = false, navDepth = 0;
 function show(name) {
   if (!navPop && name !== current) { try { history.pushState({ s: name }, ""); navDepth++; } catch {} }
   for (const [k, id] of Object.entries(SCREENS)) $(id).hidden = k !== name;
-  if (current === "tools" && name !== "tools") stopMirror(); if (current === "compare" && name !== "compare") cmpStop();
+  if (current === "tools" && name !== "tools") stopMirror(); if (current === "compare" && name !== "compare") cmpStop(); if (current === "tv" && name !== "tv") stopTv();
   $("siteNav").hidden = name === "practice" || name === "compare"; $("backFab").hidden = name === "landing"; $("tabBar").hidden = name === "practice" || name === "compare"; { const on = { landing: "landing", course: "course", home: "course", fit: "course", coach: "coach", records: "records" }[name]; all("[data-nav]").forEach((b) => (b.closest("#tabBar, .nav-links") ? (b.dataset.nav === on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")) : 0)); }
   current = name; document.body.dataset.screen = document.documentElement.dataset.screen = name;
-  if (name === "landing") renderSide(); if (name === "records") renderRecords(); if (name === "learn") renderLearn(); if (name === "course") Course.render(); if (name === "fit") Fit.render(); Course.quiet(); if (name === "coach") { Coach.open(); vcMode("one"); } else { Coach.stop(); Match.stop(); } if (name !== "practice") window.scrollTo(0, 0);
+  if (name === "landing") renderSide(); if (name === "records") renderRecords(); if (name === "learn") renderLearn(); if (name === "tv") openTv(); if (name === "course") Course.render(); if (name === "fit") Fit.render(); Course.quiet(); if (name === "coach") { Coach.open(); vcMode("one"); } else { Coach.stop(); Match.stop(); } if (name !== "practice") window.scrollTo(0, 0);
 }
 const leavePractice = () => { if (current === "practice") goHome(); };
 try { history.replaceState({ s: "landing" }, ""); } catch {}
-window.addEventListener("popstate", (e) => { const to = (e.state && e.state.s) || "landing"; navDepth = Math.max(0, navDepth - 1); navPop = true; try { all("dialog[open]").forEach((d) => { d.onclose = null; d.close(); }); leavePractice(); if (to === "practice" || to === "compare") show("home"); else show(to); } finally { navPop = false; } });
+window.addEventListener("popstate", (e) => { const to = (e.state && e.state.s) || "landing"; navDepth = Math.max(0, navDepth - 1); navPop = true; try { all("dialog[open]").forEach((d) => { d.onclose = null; d.close(); }); leavePractice(); if (to === "practice" || to === "compare") show("home"); else show(to); if (e.state && e.state.q) quickShow(); } finally { navPop = false; } });
 document.addEventListener("click", (e) => {
-  const n = e.target.closest("[data-nav]"); if (n) { show(n.dataset.nav); return; }
+  const n = e.target.closest("[data-nav]"); if (n) { $("quickDlg").close(); show(n.dataset.nav); return; }
+  if (e.target.closest("[data-back]")) { $("fabBack").click(); return; }
   if (e.target.closest("[data-next]")) { show("learn"); $("nextP").scrollIntoView({ block: "start" }); return; }
   if (e.target.closest("[data-legends]")) { show("learn"); $("legendP").scrollIntoView({ block: "start" }); return; }
   const cb = e.target.closest("[data-club]"); if (cb) { show("club"); segSet("clTabs", cb.dataset.club); Club.open(); Club.tab(cb.dataset.club); return; }
@@ -95,7 +97,9 @@ Fit.init({ who: () => state.cls, players: () => records.classes, setWho: (n) => 
 Coach.init({ done: Course.tick1, who: () => state.cls, style: () => state.style, cfg: () => claudeCfg, judge: (t, f) => { setType(t); renderClassSel(); show("home"); startPractice("file", f); }, points: (t) => ACTS[t].checks.map((c) => ({ name: c.name, how: ACTS[t].corr[c.id].how, drill: ACTS[t].corr[c.id].drill })), view: (t) => [info(t).view, info(t).cameraDistance], skills: () => SKILLS[state.style], names: NAMES });
 Match.init({ who: () => state.cls, style: () => state.style, names: NAMES, go: (k, v) => { if (k === "go") { state.course = true; openSetup(v); } else if (k === "fit") { show("fit"); Fit.openKind(v); } else { show("course"); Course.openStep(v); } } }); segWire("vcMode", (v) => vcMode(v)); function vcMode(v) { segSet("vcMode", v); $("vcWrap").hidden = v !== "one"; $("mtWrap").hidden = v !== "match"; Coach.stop(); if (v === "match") Match.open(); else Match.stop(); }
 $("quickCourse").onclick = () => { $("quickDlg").close(); show("course"); };
-const openQuick = () => { Course.quick(); $("quickDlg").showModal(); $("quickDlg").querySelector(".dlg").scrollTop = 0; }; $("quickStart").onclick = openQuick; $("quickClose").onclick = () => $("quickDlg").close(); $("quickDlg").addEventListener("click", (e) => { if (e.target.id === "quickDlg") $("quickDlg").close(); });
+const quickOff = () => { $("quickDlg").close(); try { if (history.state && history.state.q) history.replaceState({ s: "landing" }, ""); } catch {} };
+function quickShow() { Course.quick(); $("quickDlg").showModal(); $("quickDlg").querySelector(".dlg").scrollTop = 0; }
+const openQuick = () => { try { if (!(history.state && history.state.q)) { history.pushState({ s: "landing", q: 1 }, ""); navDepth++; } } catch {} quickShow(); }; $("quickDlg").addEventListener("cancel", quickOff); $("quickStart").onclick = openQuick; $("quickClose").onclick = quickOff; $("quickDlg").addEventListener("click", (e) => { if (e.target.id === "quickDlg") quickOff(); });
 $("openCredits").onclick = () => $("creditsDlg").showModal();
 $("catChips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const s = b.dataset.sec; all("button", $("catChips")).forEach((x) => x.classList.toggle("on", x === b)); all("#landing .sec").forEach((d) => (d.hidden = s !== "all" && d.dataset.sec !== s)); all("#landing .why, #installBox").forEach((d) => (d.hidden = s !== "all")); });
 
