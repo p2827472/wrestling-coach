@@ -56,3 +56,15 @@
 @media (max-width: 360px) { .tv-hot, .tv-hot.home-tv { padding: 14px; } .tv-hot b, .tv-hot.home-tv b { font-size: 1.3rem; } }
 @media (max-height: 500px) and (orientation: landscape) { .tv-hot, .tv-hot.home-tv { min-height: 60px; padding: 8px 16px; } .tv-hot b, .tv-hot.home-tv b { font-size: 1.2rem; } .cn-home { min-height: 56px; } }
 @media (max-height: 700px) and (orientation: portrait) { .cn-go, .cn-home { min-height: 66px; } }
+
+/* 대표색: 비트코인 주황(연습) · 파랑(중계) · 테두리만(규정). 주황 위 글자는 잘 읽히게 진한 색 */
+:root { --go: #f7931a; --go-hi: #ffa63d; --go-ink: #1a1204; }
+.go-big, .cn-go, .hero.hero2 .hb.primary, .side .hb.primary, .hb.primary, .btn.primary.big, .sp-go, .bar .next-skill, .qs-first em, #resultCard .row.end .btn.primary, .cr-step.now .cr-top i, .h3-chip { background: var(--go) !important; border-color: var(--go) !important; color: var(--go-ink) !important; }
+.go-big:hover, .cn-go:hover, .hb.primary:hover, .btn.primary.big:hover, .bar .next-skill:hover { background: var(--go-hi) !important; }
+.go-big small, .go-big b, .go-big span, .cn-go b, .cn-go small { color: var(--go-ink); } .go-big em { background: var(--go-ink); color: var(--go); }
+.tv-hot { border-color: #ffb95e; animation-name: tvGlowO; } .tv-hot i { background: #ffb95e; } @keyframes tvGlowO { 0%, 100% { box-shadow: 0 0 0 0 rgba(247,147,26,.8); } 50% { box-shadow: 0 0 0 9px rgba(247,147,26,0), 0 0 28px rgba(247,147,26,.85); } }
+.tv-hot.is-rule, .tv-hot.home-tv.is-rule { background: transparent; border: 2px solid rgba(255,255,255,.6); min-height: 66px; padding: 12px 18px; margin-top: 0; } .tv-hot.is-rule:hover { background: rgba(255,255,255,.1); } .tv-hot.is-rule b, .tv-hot.home-tv.is-rule b { font-size: 1.2rem; }
+.cn-low { display: flex; gap: 12px; } .cn-low button { flex: 1; min-height: 48px; padding: 0 20px; border: 2px solid rgba(255,255,255,.6); border-radius: 14px; background: rgba(4,8,28,.45); color: #fff; font: inherit; font-size: 17px; font-weight: 800; white-space: nowrap; cursor: pointer; } .cn-low button:focus-visible { outline: 4px solid #ffd83b; outline-offset: 3px; }
+@media (max-width: 760px) and (orientation: portrait) { .cn-low { width: 100%; } }
+@media (min-width: 761px) and (orientation: portrait) { .cn-row { flex-wrap: wrap; } .cn-low { width: 100%; } }
+@media (max-height: 700px) and (orientation: portrait) { .cn-row { gap: 9px; } .cn-go, .cn-home { min-height: 60px; } .cn-low button { min-height: 46px; } }
