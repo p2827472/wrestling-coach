@@ -47,3 +47,12 @@
 @media (max-width: 760px) { .hero.hero2.hero3 .h3-scene { order: 1; } .hero.hero3 .h3-grid > div:first-child > .lead, .hero.hero3 .lead { display: none; } .go-big { margin-top: 14px; } }
 @media (max-width: 360px) { .cn-go { padding: 0 8px; } .cn-go b { font-size: 1.08em; white-space: nowrap; } .cn-go small { font-size: 13px; } .cn-home { padding: 0 14px; } }
 @media (max-height: 500px) and (orientation: landscape) { .hero.hero3 .lead { display: none; } .hero.hero3 h1 br { display: none; } .hero.hero3 h1 { font-size: 1.9rem; margin: 4px 0; } }
+
+/* 연습은 주황, 보기(중계 · 규정)는 파랑 */
+.tv-hot, .tv-hot.home-tv { background: #1d5fe0; min-height: 84px; padding: 16px 20px; } .tv-hot:hover { background: #174fbd; } .tv-hot b, .tv-hot.home-tv b { font-size: 1.5rem; } .tv-hot small { font-size: 1rem; }
+.tv-hot.is-rule { border-color: rgba(255,255,255,.55); animation: none; } .tv-hot.is-rule::after { display: none; } .tv-hot.home-tv.is-rule { margin-top: 12px; }
+.cn-home { min-height: 78px; background: #1d5fe0; border: 2px solid #fff; } .cn-home:hover { background: #174fbd; } .cn-home b { font-size: 1.3em; font-weight: 900; } .cn-home small { font-size: 15px; }
+@media (max-width: 760px) and (orientation: portrait) { .cn-row { flex-direction: column; } .cn-go, .cn-home { flex: none; width: 100%; } }
+@media (max-width: 360px) { .tv-hot, .tv-hot.home-tv { padding: 14px; } .tv-hot b, .tv-hot.home-tv b { font-size: 1.3rem; } }
+@media (max-height: 500px) and (orientation: landscape) { .tv-hot, .tv-hot.home-tv { min-height: 60px; padding: 8px 16px; } .tv-hot b, .tv-hot.home-tv b { font-size: 1.2rem; } .cn-home { min-height: 56px; } }
+@media (max-height: 700px) and (orientation: portrait) { .cn-go, .cn-home { min-height: 66px; } }
